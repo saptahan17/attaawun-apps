@@ -94,25 +94,40 @@ function renderYatim() {
 
   document.querySelectorAll('#yF button').forEach((b) => b.classList.toggle('on', b.dataset.st === yState.st));
   const q = yState.q.toLowerCase();
-  let rows = all.filter((a) => (yState.binaan === 'semua' || (a.binaan || 'aktif') === yState.binaan) &&
+  const rows = yFilterRows();
+  $('yCount').textContent = `${rows.length} dari ${all.length} anak${yState.q || yState.st !== 'semua' || yState.binaan !== 'aktif' ? ' (sesuai filter, juga untuk ekspor)' : ''}`;
+  $('yList').innerHTML = rows.length ? `<div class="y-tbl-wrap"><table class="y-tbl">
+    <thead><tr><th class="c-no">No</th><th class="c-nama">Nama</th><th>L/P</th><th>Umur</th><th>Status</th><th>Pendidikan</th>
+      <th>Orang tua / wali</th><th>No. HP</th><th>Alamat</th><th>Pantauan terakhir</th></tr></thead>
+    <tbody>${rows.map((a, i) => {
+      const p = pantauAnak(a.id)[0], st = statusYatim(a);
+      return `<tr data-yid="${a.id}" tabindex="0" class="${(a.binaan || 'aktif') !== 'aktif' ? 'off' : ''}">
+        <td class="c-no">${i + 1}</td>
+        <td class="c-nama"><b>${esc(a.nama)}</b>${(a.binaan || 'aktif') !== 'aktif' ? `<small>${esc(BINAAN[a.binaan])}</small>` : ''}</td>
+        <td>${esc(a.jk || '-')}</td>
+        <td class="nw">${esc(umurTeks(a))}</td>
+        <td><span class="y-tag ${st.replace(' ', '-').toLowerCase()}">${st}</span>${perluPantau(a) ? ' <span class="y-tag warn">Pantau</span>' : ''}</td>
+        <td>${esc([a.jenjang, a.kelas && 'kls ' + a.kelas].filter(Boolean).join(' ') || '-')}${a.sekolah ? `<small>${esc(a.sekolah)}</small>` : ''}</td>
+        <td>${esc(a.wali || a.ibu || '-')}${a.hubWali ? `<small>${esc(a.hubWali)}</small>` : ''}</td>
+        <td class="nw">${a.hpWali ? `<a href="https://wa.me/${esc(waNo(a.hpWali))}" target="_blank" rel="noopener" data-stop>${esc(a.hpWali)}</a>` : '-'}</td>
+        <td class="c-alamat">${esc(a.alamat || '-')}</td>
+        <td class="c-pantau">${p ? `${jenisP(p.jenis).ikon} ${esc(fmtTanggal(p.tanggal))}<small>${esc(p.isi)}</small>` : '<span class="mut">Belum ada</span>'}</td></tr>`;
+    }).join('')}</tbody></table></div>` : `<div class="empty"><div class="e">🧒</div><p>${all.length ? 'Tidak ada anak yang cocok dengan filter.' : 'Belum ada data yatim.'}</p>
+      ${all.length ? '' : '<button class="btn p sm" data-yadd>＋ Tambah anak</button> <button class="btn s sm" data-yimport>⬆ Import CSV</button>'}</div>`;
+}
+// Daftar sesuai pencarian, filter status, status binaan & urutan yang sedang dipilih
+function yFilterRows() {
+  const q = yState.q.toLowerCase();
+  const rows = yList().filter((a) => (yState.binaan === 'semua' || (a.binaan || 'aktif') === yState.binaan) &&
     (yState.st === 'semua' || statusYatim(a) === yState.st) &&
-    (!q || [a.nama, a.panggilan, a.wali, a.sekolah, a.alamat, a.jenjang, a.nik].some((v) => String(v || '').toLowerCase().includes(q))));
+    (!q || [a.nama, a.panggilan, a.wali, a.ibu, a.sekolah, a.alamat, a.jenjang, a.nik, a.hpWali].some((v) => String(v || '').toLowerCase().includes(q))));
   const lastP = (a) => (pantauAnak(a.id)[0] || {}).tanggal || '';
-  rows.sort(yState.sort === 'umur' ? (x, y) => kunciLahir(x).localeCompare(kunciLahir(y))
+  return rows.sort(yState.sort === 'umur' ? (x, y) => kunciLahir(x).localeCompare(kunciLahir(y))
     : yState.sort === 'pantau' ? (x, y) => lastP(x).localeCompare(lastP(y)) || x.nama.localeCompare(y.nama)
       : (x, y) => x.nama.localeCompare(y.nama, 'id'));
-  $('yCount').textContent = `${rows.length} dari ${all.length} anak`;
-  $('yList').innerHTML = rows.length ? rows.map((a) => {
-    const p = pantauAnak(a.id)[0];
-    const sub = [umurTeks(a), a.jenjang && (a.kelas ? `${a.jenjang} kls ${a.kelas}` : a.jenjang), a.wali && `Wali: ${a.wali}`].filter(Boolean).join(' · ');
-    return `<div class="item y-item" data-yid="${a.id}" role="button" tabindex="0">${avatar(a)}
-      <div class="mid"><div class="t">${esc(a.nama)}</div><small>${esc(sub)}</small>
-        <small class="y-last">${p ? `${jenisP(p.jenis).ikon} ${esc(fmtTanggal(p.tanggal))} · ${esc(p.isi)}` : 'Belum ada catatan perkembangan'}</small></div>
-      <div class="y-tags"><span class="y-tag ${statusYatim(a).replace(' ', '-').toLowerCase()}">${statusYatim(a)}</span>
-        ${perluPantau(a) ? '<span class="y-tag warn">Pantau</span>' : ''}${(a.binaan || 'aktif') !== 'aktif' ? `<span class="y-tag mute">${esc(BINAAN[a.binaan])}</span>` : ''}</div></div>`;
-  }).join('') : `<div class="empty"><div class="e">🧒</div><p>${all.length ? 'Tidak ada anak yang cocok dengan filter.' : 'Belum ada data anak yatim.'}</p>
-      ${all.length ? '' : '<button class="btn p sm" data-yadd>＋ Tambah anak</button>'}</div>`;
 }
+const keteranganFilter = () => [yState.binaan === 'semua' ? 'semua status binaan' : 'binaan ' + BINAAN[yState.binaan].toLowerCase(),
+  yState.st !== 'semua' && yState.st, yState.q && `cari "${yState.q}"`].filter(Boolean).join(' · ');
 
 /* ---------- Sheet (detail / form) ---------- */
 function ySheet(html) {
@@ -410,9 +425,9 @@ function teksRingkasan() {
 }
 
 /* ---------- PDF ---------- */
-function pdfDaftar() {
-  const d = new LK.PDF({ judul: 'Daftar Anak Yatim Binaan', sub: 'Per ' + fmtTgl(localDate()), usaha: 'Yayasan Attaawun' });
-  const rows = [...yList()].sort((x, y) => x.nama.localeCompare(y.nama, 'id'));
+function pdfDaftar(rows = yFilterRows()) {
+  const d = new LK.PDF({ judul: 'Data Yatim Binaan', sub: `Per ${fmtTgl(localDate())} · ${keteranganFilter()}`, usaha: 'Yayasan Attaawun',
+    info: 'Dokumen internal - berisi data pribadi anak, jangan disebarluaskan.', landscape: true });
   const aktif = rows.filter((a) => (a.binaan || 'aktif') === 'aktif');
   d.judulBagian('Ringkasan');
   d.kv('Anak binaan aktif', `${aktif.length} anak`, { bold: true, latar: true });
@@ -420,10 +435,10 @@ function pdfDaftar() {
   d.kv('Laki-laki / Perempuan', `${aktif.filter((a) => a.jk === 'L').length} / ${aktif.filter((a) => a.jk === 'P').length}`);
   d.kv('Total santunan rutin per bulan', rp(aktif.reduce((s, a) => s + (Number(a.santunanRutin) || 0), 0)));
   d.judulBagian(`Daftar Anak (${rows.length})`);
-  d.tabel([{ h: 'No', w: 0.05 }, { h: 'Nama', w: 0.25 }, { h: 'L/P', w: 0.05 }, { h: 'Umur', w: 0.07 }, { h: 'Status', w: 0.12 },
-    { h: 'Pendidikan', w: 0.18 }, { h: 'Wali', w: 0.18 }, { h: 'Binaan', w: 0.1 }],
-  rows.map((a, i) => [String(i + 1), a.nama, a.jk || '-', umurTeks(a), statusYatim(a), [a.jenjang, a.kelas].filter(Boolean).join(' ') || '-',
-    a.wali ? `${a.wali}${a.hubWali ? ` (${a.hubWali})` : ''}` : '-', BINAAN[a.binaan || 'aktif'].split(' ')[0]]));
+  d.tabel([{ h: 'No', w: 0.035 }, { h: 'Nama', w: 0.19 }, { h: 'L/P', w: 0.035 }, { h: 'Umur', w: 0.06 }, { h: 'Status', w: 0.085 },
+    { h: 'Pendidikan', w: 0.11 }, { h: 'Orang tua / wali', w: 0.14 }, { h: 'No. HP', w: 0.1 }, { h: 'Alamat', w: 0.185 }, { h: 'Binaan', w: 0.06 }],
+  rows.map((a, i) => [String(i + 1), a.nama, a.jk || '-', umurTeks(a), statusYatim(a), [a.jenjang, a.kelas && 'kls ' + a.kelas].filter(Boolean).join(' ') || '-',
+    (a.wali || a.ibu) ? `${a.wali || a.ibu}${a.hubWali ? ` (${a.hubWali})` : ''}` : '-', a.hpWali || '-', a.alamat || '-', BINAAN[a.binaan || 'aktif'].split(' ')[0]]), { size: 8 });
   return d.blob();
 }
 function pdfProfil(a) {
@@ -471,6 +486,24 @@ async function yRestore(file) {
     pantau.forEach((p) => { const i = pList().findIndex((x) => String(x.id) === String(p.id)); if (i >= 0) pList()[i] = p; else pList().push(p); });
     save(); render(); toast('Data anak dipulihkan ✓');
   } catch (e) { toast('File backup data anak tidak valid'); }
+}
+function yExcel(rows = yFilterRows()) {
+  if (!rows.length) return toast('Tidak ada data untuk diekspor');
+  const kol = [
+    ['No', (a, i) => i + 1, 5, true], ['Nama', 'nama', 28], ['Panggilan', 'panggilan', 12], ['L/P', 'jk', 5], ['Tempat Lahir', 'tempatLahir', 13],
+    ['Tanggal Lahir', 'tglLahir', 12], ['Usia', (a) => (umurAnak(a) ? umurAnak(a).th : ''), 6, true], ['Umur', (a) => umurTeks(a), 8],
+    ['Status', (a) => statusYatim(a), 11], ['NIK', 'nik', 18], ['No KK', 'noKK', 18], ['Ayah', 'ayah', 18], ['Status Ayah', 'ayahStatus', 10],
+    ['Ibu', 'ibu', 18], ['Status Ibu', 'ibuStatus', 10], ['Wali', 'wali', 18], ['Hubungan Wali', 'hubWali', 12], ['HP Wali', 'hpWali', 15],
+    ['Pekerjaan Wali', 'kerjaWali', 14], ['Penghasilan Wali', (a) => Number(a.penghasilanWali) || '', 14, true], ['Alamat', 'alamat', 40],
+    ['Jenjang', 'jenjang', 12], ['Kelas', 'kelas', 7], ['Sekolah', 'sekolah', 20], ['Hafalan', 'hafalan', 14], ['Prestasi', 'prestasi', 20],
+    ['Gol Darah', 'goldar', 8], ['Kesehatan', 'kesehatan', 20], ['Kebutuhan Khusus', 'kebutuhan', 16], ['Mulai Dibina', 'tglMasuk', 12],
+    ['Status Binaan', (a) => BINAAN[a.binaan || 'aktif'], 13], ['Santunan Rutin', (a) => Number(a.santunanRutin) || '', 13, true],
+    ['Total Santunan', (a) => sum(santunanAnak(a.id)) || '', 13, true], ['Pantauan Terakhir', (a) => { const p = pantauAnak(a.id)[0]; return p ? `${p.tanggal} ${jenisP(p.jenis).nama}: ${p.isi}` : ''; }, 36],
+    ['Catatan', 'catatan', 40]];
+  const blob = LK.xlsx({ sheet: 'Data Yatim', judul: `Data Yatim Binaan - Yayasan Attaawun (per ${fmtTgl(localDate())}, ${keteranganFilter()})`,
+    kolom: kol.map(([h, , w, angka]) => ({ h, w, angka })),
+    baris: rows.map((a, i) => kol.map(([, f]) => { const v = typeof f === 'function' ? f(a, i) : a[f]; return v ?? ''; })) });
+  unduh(`data-yatim-${localDate()}.xlsx`, blob, blob.type);
 }
 function yCSV() {
   if (!yList().length) return toast('Belum ada data anak');
@@ -619,14 +652,17 @@ if ($('tab-yatim')) {
   $('btnYCsv').onclick = yCSV;
   $('btnYImport').onclick = () => guardUbah() && $('yImportIn').click();
   $('yImportIn').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) yImportCSV(f); };
-  $('btnYPdf').onclick = () => { if (!yList().length) return toast('Belum ada data anak'); unduh(`daftar-anak-yatim-${localDate()}.pdf`, pdfDaftar(), 'application/pdf'); };
+  $('btnYPdf').onclick = () => { const r = yFilterRows(); if (!r.length) return toast('Tidak ada data untuk diekspor'); unduh(`data-yatim-${localDate()}.pdf`, pdfDaftar(r), 'application/pdf'); };
+  $('btnYXlsx').onclick = () => yExcel();
   $('btnYShare').onclick = () => { if (!yList().length) return toast('Belum ada data anak'); bagikanTeks('Monitoring Anak Yatim', teksRingkasan()); };
   $('ovY').addEventListener('click', (e) => { if (e.target === $('ovY')) yClose(); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && $('ovY').classList.contains('show')) yClose();
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.y-item, .y-log')) { e.preventDefault(); e.target.click(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.y-item, .y-log, tr[data-yid]')) { e.preventDefault(); e.target.click(); }
   });
   document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-stop]')) return;   // tautan WA di tabel
+    if (e.target.closest('[data-yimport]')) return guardUbah() && $('yImportIn').click();
     const t = e.target.closest('[data-yadd],[data-yid],[data-yclose],[data-yback],[data-yedit],[data-ydel],[data-ypantau],[data-pid],[data-pdel],[data-yshare],[data-ypdf],[data-ynik]');
     if (!t) return;
     const d = t.dataset;

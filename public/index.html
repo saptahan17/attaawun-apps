@@ -44,7 +44,7 @@
     <nav>
       <button data-go="beranda" class="active"><span>🏠</span>Beranda</button>
       <button data-go="transaksi"><span>📋</span>Transaksi</button>
-      <button data-go="yatim"><span>🧒</span>Anak Yatim</button>
+      <button data-go="yatim"><span>🧒</span>Data Yatim</button>
       <button data-go="laporan"><span>📊</span>Laporan</button>
       <button data-go="atur"><span>⚙️</span>Pengaturan</button>
       <a class="side-link" href="/media/" target="_blank" rel="noopener"><span>📣</span>Media Syiar</a>
@@ -107,14 +107,12 @@
       </section>
 
       <!-- LAPORAN -->
-      <!-- ANAK YATIM -->
+      <!-- DATA YATIM -->
       <section id="tab-yatim" class="tab">
         <div class="y-stats" id="yStats"></div>
         <div class="y-tools">
           <button class="btn p" data-yadd>＋ Tambah anak</button>
           <button class="btn s" id="btnYShare">📤 Bagikan ringkasan</button>
-          <button class="btn s" id="btnYPdf">📄 PDF daftar</button>
-          <button class="btn s" id="btnYCsv">⬇ Ekspor CSV</button>
           <button class="btn s" id="btnYImport">⬆ Import CSV</button>
           <input type="file" id="yImportIn" accept=".csv,text/csv" hidden>
           <button class="btn s" id="btnYBackup">⬆ Backup data anak</button>
@@ -131,9 +129,10 @@
             <select id="yBinaan" aria-label="Status binaan"><option value="aktif">Binaan aktif</option><option value="lulus">Lulus / mandiri</option><option value="keluar">Keluar</option><option value="semua">Semua status</option></select>
             <select id="ySort" aria-label="Urutkan"><option value="nama">Urut nama</option><option value="umur">Urut umur (tertua)</option><option value="pantau">Paling lama tidak dipantau</option></select>
           </div>
-          <div class="sum-line" id="yCount"></div>
+          <div class="y-exp"><span class="sum-line" id="yCount"></span>
+            <span class="y-exp-btn"><button class="btn s sm" id="btnYPdf">📄 PDF</button><button class="btn s sm" id="btnYXlsx">📊 Excel</button><button class="btn s sm" id="btnYCsv">⬇ CSV</button></span></div>
         </div>
-        <div class="group" id="yList"></div>
+        <div id="yList"></div>
         <p class="mut small">🔐 Data anak berisi data pribadi (NIK, KK, alamat). Bagikan profil hanya ke pihak yang berwenang. Teks yang dibagikan tidak memuat NIK, KK, alamat, dan nomor HP.</p>
       </section>
 
@@ -257,7 +256,7 @@
   <button data-go="beranda" class="active"><span>🏠</span>Beranda</button>
   <button data-go="transaksi"><span>📋</span>Transaksi</button>
   <button class="fab" data-add aria-label="Tambah transaksi">＋</button>
-  <button data-go="yatim"><span>🧒</span>Yatim</button>
+  <button data-go="yatim"><span>🧒</span>Data Yatim</button>
   <button data-go="laporan"><span>📊</span>Laporan</button>
   <button data-go="atur"><span>⚙️</span>Atur</button>
 </nav>
@@ -318,6 +317,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/pdf.js"></script>
+<script src="js/xlsx.js"></script>
 <script src="js/app.js"></script>
 <script src="js/yatim.js"></script>
 <script src="js/akun.js"></script>

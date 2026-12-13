@@ -74,6 +74,45 @@
 .y-foto p{margin:4px 0 0}
 #yatimWrap{margin-bottom:14px}
 
+/* ---------- Tabel Data Yatim ---------- */
+.y-exp{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.y-exp-btn{display:flex;gap:6px}
+.y-exp-btn .btn{width:auto;padding:7px 12px;min-height:36px;font-size:.82rem;border-radius:10px}
+.y-tbl-wrap{overflow:auto;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);background:var(--card);border:1px solid var(--bd);
+  border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:12px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.y-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.86rem;min-width:1040px}
+.y-tbl th{position:sticky;top:0;z-index:2;background:var(--pri);color:#fff;text-align:left;font-weight:700;font-size:.78rem;
+  padding:10px 10px;white-space:nowrap;letter-spacing:.2px}
+.y-tbl td{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top;line-height:1.35}
+.y-tbl td small{display:block;color:var(--mut);font-size:.74rem;margin-top:2px}
+.y-tbl tbody tr{cursor:pointer;transition:background .12s}
+.y-tbl tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 55%,var(--card))}
+.y-tbl tbody tr:nth-child(odd) td{background:var(--card)}
+@media (hover:hover){.y-tbl tbody tr:hover td{background:var(--pri-t,var(--soft))}}
+.y-tbl tbody tr:active td,.y-tbl tbody tr:focus td{background:var(--pri-t,var(--soft))}
+.y-tbl tbody tr:focus{outline:none}
+.y-tbl tr.off td{color:var(--mut)}
+.y-tbl .c-no{width:38px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.y-tbl th.c-no,.y-tbl td.c-no{position:sticky;left:0;z-index:1}
+.y-tbl th.c-nama,.y-tbl td.c-nama{position:sticky;left:38px;z-index:1;min-width:170px;max-width:220px;box-shadow:1px 0 0 var(--bd)}
+.y-tbl th.c-no,.y-tbl th.c-nama{z-index:3}
+.y-tbl td.c-nama b{font-weight:650}
+.y-tbl .nw{white-space:nowrap}
+.y-tbl .c-alamat{min-width:200px;max-width:260px}
+.y-tbl .c-pantau{min-width:180px;max-width:240px}
+.y-tbl .c-pantau small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.y-tbl a{color:var(--pri2);text-decoration:none;font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){.y-tbl a{color:var(--pri)}}
+.y-tbl .y-tag{font-size:.66rem}
+@media (max-width:639px){
+  .y-tbl{font-size:.82rem}
+  .y-tbl td,.y-tbl th{padding:8px 8px}
+  .y-tbl th.c-nama,.y-tbl td.c-nama{min-width:140px;max-width:160px;left:34px}
+  .y-tbl .c-no{width:34px}
+  .y-exp{flex-direction:column;align-items:stretch}
+  .y-exp-btn .btn{flex:1}
+}
+
 @media (min-width:640px){
   .y-stats{grid-template-columns:repeat(6,1fr)}
   .y-stat.big{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;justify-content:center}

@@ -100,7 +100,7 @@ function migrasiPos(d) {
 }
 const PALET = ['#047857', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#14b8a6', '#6366f1', '#a855f7', '#64748b'];
 const EMOJI = ['🏷️', '🍽️', '🚗', '⛽', '🏥', '💊', '👕', '🎁', '📱', '🏠', '🧒', '🐱', '✈️', '🎮', '📚', '💳', '🧾', '💧', '🔧', '☕'];
-const TITLES = { beranda: 'Beranda', transaksi: 'Transaksi', yatim: 'Anak Yatim', laporan: 'Laporan', atur: 'Pengaturan' };
+const TITLES = { beranda: 'Beranda', transaksi: 'Transaksi', yatim: 'Data Yatim', laporan: 'Laporan', atur: 'Pengaturan' };
 
 let db = null;
 let editId = null;
@@ -768,7 +768,12 @@ $('btnCSV').addEventListener('click', () => {
 
 /* ---------- PWA: bisa di-install & offline ---------- */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {});
+  // Versi baru aktif (setelah deploy): muat ulang sekali agar menu & fitur baru langsung tampil
+  if (navigator.serviceWorker.controller) {
+    let sudah = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!sudah) { sudah = true; location.reload(); } });
+  }
 }
 
 /* =====================================================================

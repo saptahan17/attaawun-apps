@@ -23,7 +23,7 @@ export function muatApp(opsi = {}) {
   };
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
   vm.createContext(ctx);
-  for (const f of ['js/pdf.js', 'js/app.js', 'js/yatim.js', 'js/akun.js']) vm.runInContext(fs.readFileSync(new URL(f, pub), 'utf8'), ctx, { filename: f });
+  for (const f of ['js/pdf.js', 'js/xlsx.js', 'js/app.js', 'js/yatim.js', 'js/akun.js']) vm.runInContext(fs.readFileSync(new URL(f, pub), 'utf8'), ctx, { filename: f });
   vm.runInContext('toast = (m) => toasts.push(m);', ctx);
   return ctx;
 }
@@ -71,4 +71,36 @@ test('import CSV ditolak tanpa kolom Nama, dan dibatalkan bila tidak dikonfirmas
   assert.ok(c.toasts.some((m) => /Nama/.test(m)));
   await vm.runInContext('yImportCSV', c)(fileDari('Nama\nAhmad\n'));
   assert.equal(vm.runInContext('db.yatim.length', c), 0);
+});
+
+test('Data Yatim: tabel, ekspor Excel (.xlsx) & PDF mendatar sesuai filter', async () => {
+  const c = muatApp(); await siap(c);
+  const csv = 'Nama,L/P,Usia,Pendidikan,Nama Ibu,HP Wali,Alamat,Status Ayah\nBudi,L,9,Kelas 3,Siti,081200001111,Kp. Duren Baru,wafat\n' +
+    '"Ani & ""Ana"" <b>",P,12,Kelas 6,Rina,081200002222,RT 003,wafat\nCaca,P,5,TK,,,,\n';
+  await vm.runInContext('yImportCSV', c)({ name: 'x.csv', text: async () => csv });
+  vm.runInContext('renderYatim()', c);
+  const html = c.els.yList.innerHTML;
+  assert.ok(html.includes('<table class="y-tbl">') && (html.match(/<tr data-yid=/g) || []).length === 3);
+  assert.ok(html.includes('Ani &amp; &quot;Ana&quot; &lt;b&gt;'), 'isi tabel di-escape');
+  assert.ok(html.includes('https://wa.me/6281200001111'));
+  // filter Yatim -> 2 anak (Caca tanpa status ayah = Dhuafa)
+  vm.runInContext("yState.st = 'Yatim'", c);
+  assert.equal(vm.runInContext('yFilterRows().length', c), 2);
+  let out = {}; vm.runInContext('unduh = (n, isi, t) => { globalThis.__o = { n, isi, t }; }', c);
+  vm.runInContext('yExcel()', c); out = vm.runInContext('__o', c);
+  assert.match(out.n, /^data-yatim-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  const buf = new Uint8Array(await out.isi.arrayBuffer());
+  assert.deepEqual([...buf.slice(0, 4)], [0x50, 0x4b, 0x03, 0x04], 'file ZIP');
+  const s = new TextDecoder('latin1').decode(buf);
+  assert.ok(s.includes('xl/worksheets/sheet1.xml') && s.includes('Budi') && s.includes('081200001111') && !s.includes('Caca'));
+  assert.ok(s.includes('Ani &amp; &quot;Ana&quot; &lt;b&gt;'));
+  if (process.env.XLSX_OUT) fs.writeFileSync(process.env.XLSX_OUT, buf);
+  vm.runInContext("document.getElementById('btnYPdf').onclick()", c); out = vm.runInContext('__o', c);
+  const p = new TextDecoder('latin1').decode(new Uint8Array(await out.isi.arrayBuffer()));
+  assert.ok(p.startsWith('%PDF-') && p.includes('/MediaBox [0 0 841.89 595.28]') && p.includes('Data Yatim Binaan') && !p.includes('Caca'));
+  if (process.env.PDF_OUT) fs.writeFileSync(process.env.PDF_OUT, Buffer.from(await out.isi.arrayBuffer()));
+  // dokumen berikutnya kembali tegak
+  const prof = new TextDecoder('latin1').decode(new Uint8Array(await vm.runInContext('pdfProfil(db.yatim[0])', c).arrayBuffer()));
+  assert.ok(prof.includes('/MediaBox [0 0 595.28 841.89]'));
+  assert.equal(vm.runInContext('TITLES.yatim', c), 'Data Yatim');
 });

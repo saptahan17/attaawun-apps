@@ -6,7 +6,9 @@
 (function (root) {
   'use strict';
   const MF = (root.LK = root.LK || {});
-  const W = 595.28, H = 841.89, M = 40;
+  // A4 tegak; {landscape:true} = A4 mendatar. Dokumen dibuat sinkron satu per satu, jadi W/H aman diatur per dokumen.
+  let W = 595.28, H = 841.89;
+  const M = 40;
   // perkiraan lebar karakter Helvetica (per 1 pt ukuran font)
   const lebarChar = (c) => {
     if (/[0-9]/.test(c)) return 0.556;
@@ -21,7 +23,9 @@
   const esc = (s) => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 
   class PDF {
-    constructor({ judul = '', sub = '', usaha = 'Yayasan Attaawun', info = '' } = {}) {
+    constructor({ judul = '', sub = '', usaha = 'Yayasan Attaawun', info = '', landscape = false } = {}) {
+      [W, H] = landscape ? [841.89, 595.28] : [595.28, 841.89];
+      this.W = W; this.H = H;
       this.judul = bersih(judul); this.sub = bersih(sub); this.usaha = bersih(usaha); this.info = bersih(info);
       this.pages = []; this.baru();
     }
@@ -32,6 +36,7 @@
       return s + '...';
     }
     baru() {
+      [W, H] = [this.W, this.H];
       this.ops = []; this.pages.push(this.ops); this.y = H - M;
       // kepala halaman
       this.kotak(0, H - 6, W, 6, [0.04, 0.6, 0.61]);
@@ -99,6 +104,7 @@
       this.spasi(4);
     }
     blob() {
+      [W, H] = [this.W, this.H];
       const n = this.pages.length, tgl = new Date().toLocaleString('id-ID');
       this.pages.forEach((ops, i) => {
         const s = `Dibuat ${tgl}  ·  hal ${i + 1}/${n}`;
