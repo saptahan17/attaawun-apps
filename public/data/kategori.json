@@ -1,0 +1,95 @@
+{
+  "versi": 1,
+  "kategori": [
+    {
+      "id": "infaq",
+      "nama": "Infaq & Sedekah",
+      "jenis": "in",
+      "ikon": "🤲"
+    },
+    {
+      "id": "zakat",
+      "nama": "Zakat",
+      "jenis": "in",
+      "ikon": "🕋"
+    },
+    {
+      "id": "wakaf",
+      "nama": "Wakaf",
+      "jenis": "in",
+      "ikon": "🕌"
+    },
+    {
+      "id": "donatur-tetap",
+      "nama": "Donatur Tetap",
+      "jenis": "in",
+      "ikon": "💚"
+    },
+    {
+      "id": "hibah",
+      "nama": "Hibah & Sponsor",
+      "jenis": "in",
+      "ikon": "🎁"
+    },
+    {
+      "id": "usaha",
+      "nama": "Usaha Yayasan",
+      "jenis": "in",
+      "ikon": "🏪"
+    },
+    {
+      "id": "masuk-lain",
+      "nama": "Pemasukan Lain",
+      "jenis": "in",
+      "ikon": "🧩"
+    },
+    {
+      "id": "pendidikan",
+      "nama": "Program Pendidikan",
+      "jenis": "out",
+      "ikon": "📖"
+    },
+    {
+      "id": "santunan",
+      "nama": "Santunan & Sosial",
+      "jenis": "out",
+      "ikon": "🤝"
+    },
+    {
+      "id": "dakwah",
+      "nama": "Dakwah & Kegiatan",
+      "jenis": "out",
+      "ikon": "📣"
+    },
+    {
+      "id": "honor",
+      "nama": "Honor Pengajar & Pengurus",
+      "jenis": "out",
+      "ikon": "👥"
+    },
+    {
+      "id": "operasional",
+      "nama": "Operasional",
+      "jenis": "out",
+      "ikon": "🏢"
+    },
+    {
+      "id": "pembangunan",
+      "nama": "Pembangunan & Pemeliharaan",
+      "jenis": "out",
+      "ikon": "🏗"
+    },
+    {
+      "id": "penyaluran-zakat",
+      "nama": "Penyaluran Zakat",
+      "jenis": "out",
+      "ikon": "📦"
+    },
+    {
+      "id": "lainnya",
+      "nama": "Lainnya",
+      "jenis": "out",
+      "ikon": "🗂"
+    }
+  ]
+}

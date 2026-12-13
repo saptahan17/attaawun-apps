@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a999c">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin Media &amp; Broadcast · Attaawun Apps</title>
+<link rel="icon" type="image/png" href="/icons/favicon-32.png">
+<link rel="preload" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/syiar.css">
+</head>
+<body>
+
+<section class="login" id="vLogin">
+  <form class="card" id="fLogin">
+    <img src="/icons/logo-96.png" alt="Logo At-Ta'awun">
+    <h1>Admin Media &amp; Broadcast</h1>
+    <p class="mut small">Attaawun Apps · Pondok At-Ta'awun Citayam</p>
+    <input type="password" id="pw" placeholder="Password admin" autocomplete="current-password" required>
+    <button class="btn p" style="width:100%;margin-top:10px" type="submit">Masuk</button>
+    <p class="mut small" id="loginMsg"></p>
+    <p class="small"><a href="/media/">Lihat halaman publik</a> · <a href="/">Attaawun Apps</a></p>
+  </form>
+</section>
+
+<div id="vApp" hidden>
+  <header class="adm-top"><div class="wrap">
+    <a class="brand" href="/admin/"><img src="/icons/logo-96.png" alt=""><div><b>Media &amp; Broadcast</b><small>Attaawun Apps</small></div></a>
+    <a class="btn g sm" href="/media/" target="_blank" rel="noopener">👁 Publik</a>
+    <button class="btn g sm" id="btnLogout">Keluar</button>
+  </div></header>
+  <nav class="tabs" id="tabs" role="tablist">
+    <button data-tab="konten" class="on">📸 Konten</button>
+    <button data-tab="broadcast">📣 Broadcast</button>
+    <button data-tab="donatur">👥 Donatur</button>
+    <button data-tab="template">📝 Template</button>
+    <button data-tab="profil">🏠 Profil</button>
+  </nav>
+
+  <main class="wrap">
+    <section class="pane on" id="pane-konten">
+      <div class="fab-bar"><button class="btn p" data-act="kontenBaru">＋ Konten baru</button></div>
+      <div class="bar">
+        <input type="search" id="kQ" placeholder="🔍 Cari judul" autocomplete="off">
+        <select id="kKat" aria-label="Kategori"><option value="">Semua kategori</option></select>
+        <select id="kSt" aria-label="Status"><option value="">Semua status</option><option value="terbit">Terbit</option><option value="draft">Draft</option></select>
+      </div>
+      <div id="kList"></div>
+    </section>
+
+    <section class="pane" id="pane-broadcast">
+      <div class="steps">
+        <div class="card"><h3>1. Pesan</h3>
+          <div class="fgrid">
+            <label class="f"><span>Template</span><select id="bTpl"></select></label>
+            <label class="f"><span>Konten yang dibagikan (opsional)</span><select id="bKonten"></select></label>
+            <label class="f wide"><span>Isi pesan (bisa diubah)</span><textarea id="bPesan" rows="8"></textarea></label>
+          </div>
+          <div class="ph" id="bPh"></div>
+        </div>
+        <div class="card"><h3>2. Penerima</h3>
+          <div class="bar">
+            <select id="bKat" aria-label="Kategori donatur"><option value="">Semua kategori</option><option value="tetap">Tetap</option><option value="insidental">Insidental</option><option value="korporat">Korporat</option><option value="lembaga">Lembaga</option></select>
+            <input type="search" id="bTag" placeholder="Filter tag / kota" autocomplete="off">
+            <button class="btn g sm" id="bAll">Pilih semua</button><button class="btn g sm" id="bNone">Kosongkan</button>
+          </div>
+          <p class="mut small" id="bInfo"></p>
+          <div id="bList" style="max-height:340px;overflow:auto"></div>
+        </div>
+        <div class="card"><h3>3. Pratinjau</h3>
+          <p class="mut small" id="bPvNama"></p>
+          <div class="pv-wa" id="bPv"></div>
+          <div class="bar" style="margin-top:12px"><button class="btn p" id="bMulai">📣 Buat daftar kirim</button></div>
+          <p class="mut small">Pesan dikirim dari WhatsApp di HP/laptop ini, satu per satu. Setiap tombol "Kirim" membuka WhatsApp dengan pesan yang sudah terisi, lalu tekan kirim di WhatsApp.</p>
+        </div>
+        <div class="card" id="bKirimCard" hidden><h3 id="bKirimJudul">Kirim</h3>
+          <div class="prog-bar"><i id="bProg"></i></div><p class="mut small" id="bProgTxt"></p>
+          <div class="bar"><button class="btn wa" id="bNext">💬 Kirim ke berikutnya</button></div>
+          <div id="bKirim"></div>
+        </div>
+        <div class="card"><h3>Riwayat broadcast</h3><div id="bRiwayat"></div></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-donatur">
+      <div class="fab-bar"><button class="btn p" data-act="donaturBaru">＋ Donatur</button><button class="btn s" data-act="importCsv">⬆ Import CSV</button><button class="btn s" data-act="eksporCsv">⬇ Ekspor CSV</button></div>
+      <input type="file" id="csvIn" accept=".csv,text/csv" hidden>
+      <div class="bar">
+        <input type="search" id="dQ" placeholder="🔍 Cari nama, HP, kota, tag" autocomplete="off">
+        <select id="dKat" aria-label="Kategori"><option value="">Semua kategori</option><option value="tetap">Tetap</option><option value="insidental">Insidental</option><option value="korporat">Korporat</option><option value="lembaga">Lembaga</option></select>
+      </div>
+      <p class="mut small" id="dInfo"></p>
+      <div id="dList"></div>
+    </section>
+
+    <section class="pane" id="pane-template">
+      <div class="fab-bar"><button class="btn p" data-act="templateBaru">＋ Template</button></div>
+      <p class="mut small">Kode yang diganti otomatis: {nama} {sapaan} {yayasan} {judul} {ringkasan} {link} {rekening} {wa} {tanggal}</p>
+      <div id="tList"></div>
+    </section>
+
+    <section class="pane" id="pane-profil">
+      <form class="card" id="fProfil">
+        <h3>Profil yayasan (tampil di halaman publik &amp; template)</h3>
+        <div class="fgrid">
+          <label class="f"><span>Nama yayasan</span><input id="prNama" maxlength="80"></label>
+          <label class="f"><span>No. WhatsApp admin</span><input id="prWa" inputmode="tel" maxlength="16" placeholder="08..."></label>
+          <label class="f wide"><span>Tagline</span><input id="prTag" maxlength="160"></label>
+          <label class="f wide"><span>Alamat</span><textarea id="prAlamat" rows="2" maxlength="300"></textarea></label>
+          <label class="f wide"><span>Rekening donasi</span><textarea id="prRek" rows="3" maxlength="400" placeholder="BSI 1234567890 a.n. Yayasan ..."></textarea></label>
+          <label class="f"><span>Instagram</span><input id="prIg" maxlength="60" placeholder="@akun"></label>
+          <label class="f"><span>Kanal YouTube (https://...)</span><input id="prYt" maxlength="200"></label>
+          <label class="f wide"><span>Alamat situs publik</span><input id="prSitus" maxlength="200" placeholder="https://attaawun-apps.pages.dev"></label>
+        </div>
+        <div class="bar" style="margin-top:12px"><button class="btn p" type="submit">💾 Simpan profil</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

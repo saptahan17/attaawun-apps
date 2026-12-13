@@ -1,0 +1,40 @@
+# Setiap push ke branch main: jalankan tes, lalu deploy ke Cloudflare Pages (project attaawun-apps).
+# Pull request: hanya tes + deploy pratinjau.
+# Secret yang perlu diisi di GitHub (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN   token dengan izin "Cloudflare Pages: Edit", "D1: Edit", "Workers KV Storage: Edit"
+#   CLOUDFLARE_ACCOUNT_ID  ID akun Cloudflare
+name: Deploy Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tes
+        run: npm test
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          BRANCH="${{ github.head_ref || github.ref_name }}"
+          npx wrangler pages deploy public --project-name attaawun-apps --branch "$BRANCH" --commit-dirty=true

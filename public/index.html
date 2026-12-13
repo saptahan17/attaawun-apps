@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a999c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Attaawun Apps">
+<title>Attaawun Apps</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/tema.css">
+<link rel="stylesheet" href="css/yatim.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar (tablet / laptop) -->
+  <aside class="side">
+    <div class="brand"><img class="logo" src="icons/logo-96.png" alt="Logo At-Ta'awun"><div><b>Attaawun Apps</b><small>Pondok At-Ta'awun Citayam</small></div></div>
+    <button class="btn p add-side" data-add>＋ Tambah Transaksi</button>
+    <nav>
+      <button data-go="beranda" class="active"><span>🏠</span>Beranda</button>
+      <button data-go="transaksi"><span>📋</span>Transaksi</button>
+      <button data-go="yatim"><span>🧒</span>Anak Yatim</button>
+      <button data-go="laporan"><span>📊</span>Laporan</button>
+      <button data-go="atur"><span>⚙️</span>Pengaturan</button>
+      <a class="side-link" href="/media/" target="_blank" rel="noopener"><span>📣</span>Media Syiar</a>
+    </nav>
+  </aside>
+
+  <div class="content">
+    <header class="top">
+      <div class="brand-m"><img class="logo" src="icons/logo-96.png" alt="Logo At-Ta'awun"><b>Attaawun Apps<small>Pondok At-Ta'awun Citayam</small></b></div>
+      <h2 id="pageTitle" class="page-title">Beranda</h2>
+      <button class="sync-dot" id="syncDot" data-go="atur" data-scroll="cardSync" hidden aria-label="Status sinkronisasi"></button>
+      <div class="month" role="group" aria-label="Pilih bulan">
+        <button id="prevM" aria-label="Bulan sebelumnya">‹</button>
+        <span id="monthLbl"></span>
+        <button id="nextM" aria-label="Bulan berikutnya">›</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- BERANDA -->
+      <section id="tab-beranda" class="tab active">
+        <div class="dash">
+          <div class="hero" id="hero">
+            <small>Saldo bulan ini</small>
+            <div class="big" id="sSaldo">Rp 0</div>
+            <div class="hero-row">
+              <div><span>⬇ Pemasukan</span><b id="sIn">Rp 0</b></div>
+              <div><span>⬆ Pengeluaran</span><b id="sOut">Rp 0</b></div>
+            </div>
+            <div class="compare" id="sCompare"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pos Anggaran</h3><button class="link" data-go="atur" data-scroll="cardAnggaran">Atur ›</button></div>
+            <div id="budget"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Transaksi Terbaru</h3><button class="link" data-go="transaksi">Lihat semua ›</button></div>
+            <div class="list" id="recent"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSAKSI -->
+      <section id="tab-transaksi" class="tab">
+        <div class="toolbar">
+          <input type="search" id="q" placeholder="🔍  Cari pos atau catatan" autocomplete="off">
+          <div class="toolbar-row">
+            <div class="chips" id="fJenis">
+              <button data-j="all" class="on">Semua</button>
+              <button data-j="in">Masuk</button>
+              <button data-j="out">Keluar</button>
+            </div>
+            <select id="filterKat" aria-label="Filter kategori"></select>
+          </div>
+          <div class="sum-line" id="sumLine"></div>
+        </div>
+        <div id="listTrx"></div>
+      </section>
+
+      <!-- LAPORAN -->
+      <!-- ANAK YATIM -->
+      <section id="tab-yatim" class="tab">
+        <div class="y-stats" id="yStats"></div>
+        <div class="y-tools">
+          <button class="btn p" data-yadd>＋ Tambah anak</button>
+          <button class="btn s" id="btnYShare">📤 Bagikan ringkasan</button>
+          <button class="btn s" id="btnYPdf">📄 PDF daftar</button>
+          <button class="btn s" id="btnYCsv">⬇ Ekspor CSV</button>
+          <button class="btn s" id="btnYBackup">⬆ Backup data anak</button>
+          <button class="btn s" id="btnYRestore">⬇ Restore data anak</button>
+          <input type="file" id="yRestoreIn" accept=".json,application/json" hidden>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="yQ" placeholder="🔍  Cari nama, wali, sekolah, alamat, NIK" autocomplete="off">
+          <div class="chips y-chips" id="yF">
+            <button data-st="semua" class="on">Semua</button><button data-st="Yatim">Yatim</button><button data-st="Piatu">Piatu</button>
+            <button data-st="Yatim Piatu">Yatim Piatu</button><button data-st="Dhuafa">Dhuafa</button>
+          </div>
+          <div class="toolbar-row">
+            <select id="yBinaan" aria-label="Status binaan"><option value="aktif">Binaan aktif</option><option value="lulus">Lulus / mandiri</option><option value="keluar">Keluar</option><option value="semua">Semua status</option></select>
+            <select id="ySort" aria-label="Urutkan"><option value="nama">Urut nama</option><option value="umur">Urut umur (tertua)</option><option value="pantau">Paling lama tidak dipantau</option></select>
+          </div>
+          <div class="sum-line" id="yCount"></div>
+        </div>
+        <div class="group" id="yList"></div>
+        <p class="mut small">🔐 Data anak berisi data pribadi (NIK, KK, alamat). Bagikan profil hanya ke pihak yang berwenang. Teks yang dibagikan tidak memuat NIK, KK, alamat, dan nomor HP.</p>
+      </section>
+
+      <section id="tab-laporan" class="tab">
+        <div class="dash">
+          <div class="card span2">
+            <div class="card-h"><h3>Tren 6 Bulan</h3><div class="key"><i class="k-in"></i>Masuk <i class="k-out"></i>Keluar</div></div>
+            <div class="trend" id="trend"></div>
+          </div>
+          <div class="card span2">
+            <h3>📄 Laporan Bulanan</h3>
+            <p class="mut">Ringkasan, pemasukan dan pengeluaran per pos beserta rinciannya, anggaran vs realisasi, dan daftar transaksi bulan terpilih. Di HP bisa langsung dibagikan ke WhatsApp atau disimpan ke Drive.</p>
+            <div class="btn-row">
+              <button class="btn p" id="btnPDF">⬇ Unduh laporan PDF</button>
+              <button class="btn s" id="btnCSV">⬇ Ekspor CSV</button>
+            </div>
+          </div>
+          <div class="card span2"><div class="card-h"><h3>🎯 Anggaran vs Realisasi</h3><button class="link" data-go="atur" data-scroll="cardAnggaran">Atur ›</button></div><div id="detAnggaran"></div></div>
+          <div class="card"><h3>Rincian Pengeluaran</h3><div id="detOut"></div></div>
+          <div class="card"><h3>Rincian Pemasukan</h3><div id="detIn"></div></div>
+        </div>
+      </section>
+
+      <!-- PENGATURAN -->
+      <section id="tab-atur" class="tab">
+        <div class="dash">
+          <div class="card">
+            <h3>Tambah Pos</h3>
+            <form id="fk">
+              <div class="seg sm">
+                <label><input type="radio" name="kJenis" value="out" checked><span>Pengeluaran</span></label>
+                <label><input type="radio" name="kJenis" value="in"><span>Pemasukan</span></label>
+              </div>
+              <div class="inline">
+                <input id="kIkon" class="ikon" value="🏷️" maxlength="4" aria-label="Ikon">
+                <input id="kNama" placeholder="Nama pos, mis. Transportasi" maxlength="40" required>
+              </div>
+              <div class="emojis" id="emojiPick"></div>
+              <button class="btn p" type="submit">Tambah Pos</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Daftar Pos</h3>
+            <div id="kList"></div>
+          </div>
+          <div class="card span2" id="cardSync">
+            <h3>👥 Sinkronisasi Pengurus</h3>
+            <div id="syncOff">
+              <p class="mut">Hubungkan beberapa HP agar data keuangan yayasan selalu sama di HP bendahara dan pengurus. Data dienkripsi di HP sebelum dikirim, jadi server hanya menyimpan data acak yang tidak bisa dibaca tanpa kode yayasan.</p>
+              <div class="lbl">Nama perangkat ini</div>
+              <input id="syncNama" placeholder="mis. HP Ayah" maxlength="30" autocomplete="off">
+              <div class="sync-grid">
+                <div class="sync-box">
+                  <b>HP pertama</b>
+                  <p class="mut">Bendahara membuat grup, lalu membagikan kodenya ke pengurus.</p>
+                  <button class="btn p" id="btnSyncNew">Buat grup pengurus</button>
+                </div>
+                <div class="sync-box">
+                  <b>HP pengurus lain</b>
+                  <input id="syncKode" placeholder="Kode, mis. ABCD-EFGH-JKLM-NPQR-STUV" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                  <button class="btn s" id="btnSyncJoin">Gabung grup</button>
+                </div>
+              </div>
+            </div>
+            <div id="syncOn" hidden>
+              <div class="sync-status" id="syncStatus"></div>
+              <div class="btn-row">
+                <button class="btn p" id="btnSyncNow">⟳ Sinkronkan sekarang</button>
+                <button class="btn s" id="btnSyncShare">📤 Bagikan ke pengurus</button>
+              </div>
+              <p class="mut small">Kode yayasan: <code id="syncKodeLbl">••••-••••-••••-••••-••••</code> <button class="link" id="btnSyncShow">Tampilkan</button></p>
+              <p class="mut small">🔐 Siapa pun yang memegang kode ini bisa melihat dan mengubah data keuangan yayasan, jadi bagikan hanya ke pengurus yang berwenang. Kode tidak bisa dipulihkan jika hilang dari semua HP, jadi tetap lakukan backup JSON.</p>
+              <button class="btn danger" id="btnSyncOff">Putuskan HP ini dari grup</button>
+            </div>
+          </div>
+          <div class="card span2" id="cardAnggaran">
+            <h3>Anggaran Bulanan per Pos</h3>
+            <p class="mut">Batas pengeluaran tiap bulan. <b>Rumah Tangga</b> mencakup listrik, air, gas, internet, dan iuran. Kosongkan jika pos tidak memakai batas. Tersimpan otomatis.</p>
+            <div class="budget-form" id="budgetForm"></div>
+            <div class="sum-line" id="budgetTotal"></div>
+            <button class="btn p" type="button" id="btnSimpanAnggaran">💾 Simpan anggaran</button>
+          </div>
+          <div class="card span2">
+            <h3>📣 Media Syiar &amp; Broadcast Donatur</h3>
+            <p class="mut">Unggah dokumentasi kegiatan dan syiar ke halaman publik, kelola donatur, dan kirim broadcast WhatsApp dari template.</p>
+            <div class="btn-row">
+              <a class="btn p" href="/admin/">⚙ Buka admin media</a>
+              <a class="btn s" href="/media/" target="_blank" rel="noopener">👁 Halaman publik</a>
+            </div>
+          </div>
+          <div class="card span2">
+            <h3>Backup &amp; Restore (JSON)</h3>
+            <p class="mut">Data hanya tersimpan di perangkat ini. Lakukan backup rutin, misalnya simpan ke Google Drive atau kirim ke WhatsApp sendiri.</p>
+            <div class="btn-row">
+              <button class="btn p" id="btnBackup">⬆ Backup ke JSON</button>
+              <button class="btn s" id="btnRestore">⬇ Restore dari JSON</button>
+            </div>
+            <input type="file" id="restore" accept=".json,application/json" hidden>
+            <p class="mut small" id="dataInfo"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Navigasi bawah (HP) -->
+<nav class="bottom">
+  <button data-go="beranda" class="active"><span>🏠</span>Beranda</button>
+  <button data-go="transaksi"><span>📋</span>Transaksi</button>
+  <button class="fab" data-add aria-label="Tambah transaksi">＋</button>
+  <button data-go="yatim"><span>🧒</span>Yatim</button>
+  <button data-go="laporan"><span>📊</span>Laporan</button>
+  <button data-go="atur"><span>⚙️</span>Atur</button>
+</nav>
+
+<!-- Form tambah / ubah (bottom sheet) -->
+<div class="overlay" id="overlay">
+  <form class="sheet" id="f" novalidate>
+    <div class="grab"></div>
+    <div class="sheet-h">
+      <h3 id="formTitle">Tambah Transaksi</h3>
+      <button type="button" class="icon-btn" id="closeSheet" aria-label="Tutup">✕</button>
+    </div>
+    <div class="seg" id="segJenis">
+      <label><input type="radio" name="jenis" value="out" checked><span>⬆ Pengeluaran</span></label>
+      <label><input type="radio" name="jenis" value="in"><span>⬇ Pemasukan</span></label>
+    </div>
+    <div class="amount" id="amountBox">
+      <span>Rp</span>
+      <input id="jml" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Jumlah">
+    </div>
+    <div class="quick" id="quick">
+      <button type="button" data-q="10000">+10rb</button>
+      <button type="button" data-q="50000">+50rb</button>
+      <button type="button" data-q="100000">+100rb</button>
+      <button type="button" data-q="500000">+500rb</button>
+      <button type="button" data-q="1000000">+1jt</button>
+      <button type="button" data-q="0" class="clr">Hapus</button>
+    </div>
+    <div class="lbl">Pos</div>
+    <div class="katgrid" id="katGrid"></div>
+    <div id="rinWrap" hidden>
+      <div class="lbl">Rincian <span class="opt">(opsional)</span></div>
+      <div class="rin-grid" id="rinGrid"></div>
+    </div>
+    <div id="yatimWrap" hidden>
+      <div class="lbl">Untuk anak <span class="opt">(opsional)</span></div>
+      <select id="yatimSel" aria-label="Untuk anak"></select>
+    </div>
+    <div class="budget-hint" id="budgetHint"></div>
+    <div class="lbl">Tanggal</div>
+    <div class="date-row">
+      <input type="date" id="tgl" required>
+      <button type="button" class="chip" data-d="0">Hari ini</button>
+      <button type="button" class="chip" data-d="-1">Kemarin</button>
+    </div>
+    <div class="lbl">Catatan</div>
+    <input type="text" id="cat" maxlength="120" placeholder="Opsional, mis. Listrik, sayur di pasar">
+    <div class="sheet-actions">
+      <button type="button" class="btn danger" id="btnHapus">Hapus</button>
+      <button type="submit" class="btn p">Simpan</button>
+    </div>
+  </form>
+</div>
+
+<!-- Detail / form anak yatim -->
+<div class="overlay" id="ovY"><div class="sheet y-sheet" id="yS" role="dialog" aria-modal="true"></div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/pdf.js"></script>
+<script src="js/app.js"></script>
+<script src="js/yatim.js"></script>
+</body>
+</html>

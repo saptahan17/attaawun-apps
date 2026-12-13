@@ -1,0 +1,19 @@
+{
+  "name": "attaawun-finance",
+  "private": true,
+  "type": "module",
+  "description": "Attaawun Apps - keuangan, monitoring anak yatim, media syiar & broadcast donatur (Cloudflare Pages + R2)",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.9"
+  },
+  "scripts": {
+    "deploy": "wrangler pages deploy public --project-name attaawun-apps --branch main",
+    "deploy:preview": "wrangler pages deploy public --project-name attaawun-apps --branch preview",
+    "deploy:netlify": "node scripts/deploy.mjs --prod",
+    "test": "node --test --test-timeout=60000 --test-force-exit tests/*.test.mjs",
+    "test:cloudflare": "node tests/e2e-cloudflare.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

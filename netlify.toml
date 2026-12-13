@@ -1,0 +1,37 @@
+[build]
+  # Aplikasi statis, tidak perlu build. Perintah ini menimpa build command di UI Netlify (mis. "hugo").
+  command = "echo 'Attaawun Apps: tidak perlu build'"
+  publish = "public"
+  functions = "netlify/functions"
+
+# Service worker & manifest selalu dicek ulang agar update aplikasi langsung sampai ke HP
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+
+# Panel admin media: jangan diindeks mesin pencari
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=300"
