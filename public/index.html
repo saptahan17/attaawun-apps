@@ -151,9 +151,10 @@
           </div>
           <div class="card span2" id="cardLapIO">
             <h3>📤 Ekspor &amp; Impor Data Transaksi</h3>
-            <p class="mut">Ekspor transaksi ke Excel atau CSV untuk bulan terpilih, satu tahun, atau semua data. Impor transaksi dari file Excel (.xlsx) atau CSV berkolom Tanggal, Jenis, Pos, Rincian, Jumlah, Catatan. Transaksi yang sudah ada dilewati, jadi impor ulang tidak membuat data ganda. PDF menampilkan satu bulan.</p>
+            <p class="mut">Ekspor transaksi ke Excel atau CSV untuk bulan terpilih, satu tahun, atau semua data. Impor transaksi dari file Excel (.xlsx) atau CSV, baik format standar (Tanggal, Jenis, Pos, Rincian, Jumlah, Catatan) maupun buku arus kas (No, Tanggal, Pemasukan, Pengeluaran, Saldo, Keterangan). Pada format arus kas, pos ditebak dari keterangan. Transaksi yang sudah ada dilewati, jadi impor ulang tidak membuat data ganda. PDF menampilkan satu bulan.</p>
             <div class="btn-row">
               <select id="lapRentang" aria-label="Rentang ekspor"><option value="bulan">Bulan terpilih</option><option value="tahun">Tahun terpilih</option><option value="semua">Semua data</option></select>
+              <select id="lapFormat" aria-label="Format ekspor"><option value="standar">Format standar aplikasi</option><option value="aruskas">Format buku arus kas (Pemasukan, Pengeluaran, Saldo)</option></select>
               <button class="btn s" id="btnXLSX">⬇ Ekspor Excel</button>
               <button class="btn s" id="btnCSV">⬇ Ekspor CSV</button>
             </div>
