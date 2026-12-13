@@ -1,0 +1,8 @@
+tests/
+netlify/
+functions/
+scripts/
+.wrangler/
+.netlify/
+netlify.toml
+wrangler.toml

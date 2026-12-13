@@ -22,7 +22,7 @@ async function api(path, { method = 'GET', body, raw, headers = {} } = {}) {
   const h = { ...headers, authorization: 'Bearer ' + token };
   if (body !== undefined) h['content-type'] = 'application/json';
   const r = await fetch(API + path, { method, headers: h, body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined) });
-  if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('Server media belum aktif. Buka halaman ini dari situs Cloudflare (attaawun-apps.pages.dev).');
+  if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('Server media belum aktif. Buka halaman ini dari situs resminya (Vercel).');
   const d = await r.json();
   if (r.status === 401 && path !== '/login') { keluar(); throw new Error(d.error || 'Sesi berakhir'); }
   if (!r.ok) throw new Error(d.error || 'Gagal');

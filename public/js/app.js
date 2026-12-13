@@ -770,7 +770,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
  * Sinkronisasi antar HP pengurus
  * - Semua HP dalam satu grup memegang "kode yayasan" (100 bit acak).
  * - id penyimpanan = SHA-256(kode); kunci enkripsi = PBKDF2(kode) -> AES-GCM 256.
- *   Server (Cloudflare Pages Function /api/sync, penyimpanan R2) hanya melihat id & teks terenkripsi.
+ *   Server (/api/sync: Vercel Function + Vercel Blob) hanya melihat id & teks terenkripsi.
  * - Penggabungan per record (kategori/transaksi/tagihan): perubahan paling baru menang,
  *   penghapusan dicatat sebagai "batu nisan" agar ikut terhapus di HP lain.
  * ===================================================================== */
@@ -980,7 +980,7 @@ function renderSync() {
 /* ---- Hubungkan / putuskan ---- */
 function cryptoOK() {
   if (window.isSecureContext && crypto.subtle) return true;
-  toast('Sinkronisasi butuh alamat https (buka dari situs attaawun-apps.pages.dev)');
+  toast('Sinkronisasi butuh alamat https (buka dari alamat situs resminya)');
   return false;
 }
 async function connectNew() {
@@ -989,7 +989,7 @@ async function connectNew() {
   const kode = newKode();
   const id = await deriveId(kode);
   try { await apiGet(id); } catch (e) {
-    return toast(e.message === 'noserver' ? 'Server sinkronisasi belum terpasang. Deploy ke Cloudflare Pages dulu.' : 'Tidak bisa menghubungi server');
+    return toast(e.message === 'noserver' ? 'Server sinkronisasi belum aktif. Deploy ke Vercel dan hubungkan Blob store dulu.' : 'Tidak bisa menghubungi server');
   }
   Object.assign(sync, { kode, id, nama });
   cryptoKey = null;

@@ -1,5 +1,5 @@
 'use strict';
-// Attaawun Apps - halaman publik Dokumentasi & Syiar. Data dari /api/media (Cloudflare Pages Function).
+// Attaawun Apps - halaman publik Dokumentasi & Syiar. Data dari /api/media (Vercel Function + Vercel Blob).
 const $ = (id) => document.getElementById(id);
 const API = '/api/media';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

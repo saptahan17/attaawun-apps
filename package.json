@@ -2,18 +2,20 @@
   "name": "attaawun-finance",
   "private": true,
   "type": "module",
-  "description": "Attaawun Apps - keuangan, monitoring anak yatim, media syiar & broadcast donatur (Cloudflare Pages + R2)",
+  "description": "Attaawun Apps - keuangan, monitoring anak yatim, media syiar & broadcast donatur (Vercel + Vercel Blob)",
   "dependencies": {
-    "@netlify/blobs": "^11.1.9"
+    "@netlify/blobs": "^11.1.9",
+    "@vercel/blob": "^2.9.0"
   },
   "scripts": {
-    "deploy": "wrangler pages deploy public --project-name attaawun-apps --branch main",
-    "deploy:preview": "wrangler pages deploy public --project-name attaawun-apps --branch preview",
+    "deploy": "vercel deploy --prod",
+    "deploy:preview": "vercel deploy",
     "deploy:netlify": "node scripts/deploy.mjs --prod",
     "test": "node --test --test-timeout=60000 --test-force-exit tests/*.test.mjs",
-    "test:cloudflare": "node tests/e2e-cloudflare.mjs"
+    "test:cloudflare": "node tests/e2e-cloudflare.mjs",
+    "deploy:cloudflare": "npx wrangler@4 pages deploy public --project-name attaawun-apps --branch main"
   },
-  "devDependencies": {
-    "wrangler": "^4.173.1"
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -26,7 +26,29 @@ Data tersimpan di HP. Sinkronisasi antar HP pengurus lewat Cloudflare Pages Func
 
 Pos bisa ditambah atau dihapus di menu Atur. Anggaran per pos diatur di Atur → Anggaran.
 
-## Deploy ke Cloudflare Pages (utama, paket gratis tanpa kartu)
+## Deploy ke Vercel (utama, paket Hobby gratis)
+
+Struktur: `public/` (halaman statis), `api/sync.js` & `api/media.js` (Vercel Functions), `lib/` (logika bersama),
+`vercel.json` (folder output `public`, rewrite `/api/media/*`, header keamanan). Penyimpanan: **Vercel Blob (private)**
+lewat `lib/vercel-blob-store.mjs`; simpanan bersamaan aman karena memakai `ifMatch` (etag).
+
+Sekali saja, di dashboard Vercel:
+1. **Add New -> Project -> Import** repo GitHub `saptahan17/attaawun-apps`. Framework Preset: **Other**. Biarkan
+   Build Command kosong; Output Directory sudah diatur `vercel.json`. Klik **Deploy**.
+2. Project -> **Storage -> Create -> Blob**, pilih akses **Private**, hubungkan ke project (Production, Preview).
+   Vercel otomatis menambah `BLOB_READ_WRITE_TOKEN`.
+3. Project -> **Settings -> Environment Variables**: tambah `ADMIN_PASSWORD` (Production & Preview).
+4. **Deployments -> Redeploy** agar variabel baru terbaca.
+
+Setelah itu setiap perubahan yang dikirim ke branch `main` di GitHub otomatis di-deploy Vercel.
+GitHub Actions (`.github/workflows/test.yml`) hanya menjalankan tes.
+
+**Batas paket Hobby (gratis):** Blob 1 GB, **2.000 operasi tulis/bulan**, 10.000 operasi baca/bulan, 10 GB transfer.
+Setiap sinkronisasi, simpan konten/donatur, dan tanda "terkirim" broadcast = 1 tulis. Bila kuota habis, Blob
+berhenti 30 hari (tidak ada tagihan). Unggah maks **4 MB** per file (batas body Vercel Function 4,5 MB).
+Pantau di dashboard Vercel -> Usage.
+
+## Deploy ke Cloudflare Pages (alternatif, paket gratis tanpa kartu)
 
 Struktur: `public/` (halaman), `functions/` (Pages Functions `/api/sync` dan `/api/media/*`), `lib/` (logika bersama),
 `wrangler.toml` (project `attaawun-apps`, D1 `DB` = database `attaawun-apps` untuk data, KV `FILES` = `attaawun-files`
@@ -42,7 +64,7 @@ npx wrangler login                                   # buka browser, izinkan aks
 #   dan npx wrangler kv namespace create attaawun-files, lalu ganti ID di wrangler.toml
 npx wrangler pages project create attaawun-apps --production-branch main
 npx wrangler pages secret put ADMIN_PASSWORD --project-name attaawun-apps
-npm run deploy
+npm run deploy:cloudflare
 ```
 
 Alamat: `https://attaawun-apps.pages.dev`. Update berikutnya: naikkan `CACHE` di `public/sw.js`, lalu `npm run deploy`.
