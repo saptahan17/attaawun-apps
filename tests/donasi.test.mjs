@@ -148,3 +148,32 @@ test('akun donatur: daftar, masuk, riwayat, tidak bisa akses admin; program bera
   for (let i = 0; i < 12; i++) if ((await call(app, 'POST', '/donasi', { jenis: 'infaq', nominal: 10000, nama: 'Spam', hp: '081200000010' }, undefined, '6.6.6.6')).s === 429) kena = true;
   assert.ok(kena, 'spam dibatasi');
 });
+
+test('kelola akun donatur: hanya admin, donatur tak bisa masuk admin, nonaktif tak bisa login, reset password', async () => {
+  const { app } = mk();
+  const adm = (await call(app, 'POST', '/login', { username: 'admin', password: PW })).d.token;
+  const reg = await call(app, 'POST', '/akun/daftar', { nama: 'Budi', hp: '081355556666', password: 'rahasia-budi' });
+  assert.equal(reg.s, 201);
+  // token donatur ditolak di semua rute admin
+  assert.equal((await call(app, 'GET', '/admin/konten', undefined, reg.d.token)).s, 403);
+  assert.equal((await call(app, 'GET', '/admin/donatur-akun', undefined, reg.d.token)).s, 403);
+  // bendahara bukan admin: tidak boleh kelola akun donatur
+  await call(app, 'POST', '/admin/users', { username: 'bend', nama: 'Bendahara', role: 'bendahara', password: 'bendahara-123' }, adm);
+  const bt = (await call(app, 'POST', '/login', { username: 'bend', password: 'bendahara-123' })).d.token;
+  assert.equal((await call(app, 'GET', '/admin/donatur-akun', undefined, bt)).s, 403);
+  // admin melihat daftar & tidak ada hash bocor
+  const l = await call(app, 'GET', '/admin/donatur-akun', undefined, adm);
+  assert.equal(l.s, 200); assert.equal(l.d.list.length, 1);
+  assert.ok(!JSON.stringify(l.d).includes('hash') && !JSON.stringify(l.d).includes('salt'));
+  const id = l.d.list[0].id;
+  // nonaktifkan + reset password
+  const u = await call(app, 'PUT', '/admin/donatur-akun/' + id, { nama: 'Budi S', aktif: false, password: 'baru-12345' }, adm);
+  assert.equal(u.s, 200); assert.equal(u.d.aktif, false);
+  assert.equal((await call(app, 'POST', '/akun/masuk', { hp: '081355556666', password: 'baru-12345' })).s, 403);
+  assert.equal((await call(app, 'GET', '/akun/saya', undefined, reg.d.token)).s, 401);
+  await call(app, 'PUT', '/admin/donatur-akun/' + id, { nama: 'Budi S', aktif: true }, adm);
+  assert.equal((await call(app, 'POST', '/akun/masuk', { hp: '081355556666', password: 'rahasia-budi' })).s, 401);
+  assert.equal((await call(app, 'POST', '/akun/masuk', { hp: '081355556666', password: 'baru-12345' })).s, 200);
+  assert.equal((await call(app, 'DELETE', '/admin/donatur-akun/' + id, undefined, adm)).s, 200);
+  assert.equal((await call(app, 'GET', '/admin/donatur-akun', undefined, adm)).d.list.length, 0);
+});

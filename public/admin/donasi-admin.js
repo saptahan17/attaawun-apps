@@ -199,3 +199,44 @@ document.addEventListener('click', (e) => {
 });
 $('dnF').addEventListener('click', (e) => { const b = e.target.closest('[data-st]'); if (b) { D.f.st = b.dataset.st; renderDonasiList(); } });
 $('dnQ').addEventListener('input', () => { D.f.q = $('dnQ').value.trim(); renderDonasiList(); });
+
+/* ---------- akun donatur (admin saja) ---------- */
+let AD = [];
+async function muatAkunDonatur() { AD = (await api('/admin/donatur-akun')).list; renderAkunDonatur(); }
+function renderAkunDonatur() {
+  const q = ($('adQ').value || '').trim().toLowerCase();
+  const list = AD.filter((a) => !q || [a.nama, a.hp, a.email].some((v) => String(v || '').toLowerCase().includes(q)));
+  $('adList').innerHTML = list.length ? list.map((a) => `<div class="row" data-act="adEdit" data-id="${a.id}" role="button" tabindex="0"><div class="th">🙋</div>
+    <div class="mid"><div class="t">${esc(a.nama)}</div><small>${esc(a.hp)}${a.email ? ' · ' + esc(a.email) : ''} · ${a.nDonasi} donasi · ${rpA(a.total)}</small></div>
+    <div class="side">${a.aktif ? '' : '<span class="badge off">Nonaktif</span>'}</div></div>`).join('')
+    : `<div class="empty"><b>🙋</b>${AD.length ? 'Tidak ada yang cocok.' : 'Belum ada donatur yang mendaftar.'}</div>`;
+}
+function adForm(id) {
+  const a = AD.find((x) => x.id === id); if (!a) return;
+  sheet(`${head('Akun Donatur')}
+  <form id="fAd" novalidate autocomplete="off"><div class="fgrid">
+    ${fld('adNama', 'Nama *', a.nama, 'maxlength="80" required')}
+    ${fld('adHp', 'No. WhatsApp (tidak bisa diubah)', a.hp, 'disabled')}
+    ${fld('adEmail', 'Email', a.email, 'maxlength="120" type="email"')}
+    ${fld('adPw', 'Reset password (kosongkan bila tidak diganti)', '', 'type="password" autocomplete="new-password" maxlength="100"')}
+    <label class="chk wide"><input type="checkbox" id="adAktif" ${a.aktif ? 'checked' : ''}> Akun aktif (bisa masuk)</label>
+  </div><div class="sa"><button type="button" class="btn danger" data-act="adHapus" data-id="${a.id}">Hapus</button><button type="submit" class="btn p">💾 Simpan</button></div></form>`);
+  $('fAd').onsubmit = coba(async (e) => {
+    e.preventDefault();
+    const b = { nama: $('adNama').value, email: $('adEmail').value, aktif: $('adAktif').checked };
+    if ($('adPw').value) b.password = $('adPw').value;
+    const d = await api('/admin/donatur-akun/' + id, { method: 'PUT', body: b });
+    AD = AD.map((x) => (x.id === id ? { ...x, ...d } : x)); tutup(); renderAkunDonatur(); toast('Akun donatur diperbarui ✓');
+  });
+}
+const adHapus = coba(async (id) => {
+  const a = AD.find((x) => x.id === id);
+  if (!a || !confirm(`Hapus akun ${a.nama}? Riwayat donasinya tetap tersimpan.`)) return;
+  await api('/admin/donatur-akun/' + id, { method: 'DELETE' });
+  AD = AD.filter((x) => x.id !== id); tutup(); renderAkunDonatur(); toast('Akun donatur dihapus');
+});
+$('adQ').addEventListener('input', renderAkunDonatur);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'adEdit') adForm(b.dataset.id); else if (b.dataset.act === 'adHapus') adHapus(b.dataset.id);
+});

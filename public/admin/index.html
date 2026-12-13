@@ -41,7 +41,8 @@
     <button data-tab="donatur">👥 Donatur</button>
     <button data-tab="template">📝 Template</button>
     <button data-tab="profil">🏠 Profil</button>
-    <button data-tab="pengguna" hidden>👤 Pengguna</button>
+    <button data-tab="pengguna" hidden>👤 Pengurus</button>
+    <button data-tab="akundonatur" hidden>🙋 Akun Donatur</button>
   </nav>
 
   <main class="wrap">
@@ -128,10 +129,16 @@
 
     <section class="pane" id="pane-pengguna">
       <div class="fab-bar"><button class="btn p" data-act="userBaru">＋ Pengguna</button></div>
-      <p class="mut small">Akun untuk masuk ke Attaawun Apps. <b>Admin</b>: semua menu &amp; kelola pengguna · <b>Bendahara</b>: ubah keuangan, anak yatim &amp; media ·
+      <p class="mut small">Akun pengurus untuk masuk ke Attaawun Apps dan panel admin ini. <b>Admin</b>: semua menu &amp; kelola pengguna · <b>Bendahara</b>: ubah keuangan, anak yatim &amp; media ·
         <b>Tim Media</b>: konten, donatur &amp; broadcast, keuangan hanya lihat · <b>Pengurus</b>: hanya melihat keuangan &amp; anak yatim.
         Akun utama <code>admin</code> memakai password dari environment variable <code>ADMIN_PASSWORD</code>.</p>
       <div id="uList"></div>
+    </section>
+
+    <section class="pane" id="pane-akundonatur">
+      <p class="mut small">Akun donatur dibuat sendiri oleh donatur dari halaman publik <code>/media/</code>. Donatur tidak bisa membuka panel ini. Di sini admin bisa mengubah data, mereset password, menonaktifkan, atau menghapus akun.</p>
+      <div class="bar"><input type="search" id="adQ" placeholder="🔍 Cari nama atau No. WA" autocomplete="off"></div>
+      <div id="adList"></div>
     </section>
 
     <section class="pane" id="pane-profil">

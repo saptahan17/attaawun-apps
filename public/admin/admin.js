@@ -58,9 +58,9 @@ function keluar() { token = ''; AUTH = null; localStorage.removeItem(AUTH_KEY); 
 $('btnLogout').onclick = keluar;
 async function mulai() {
   ME = await api('/admin/me');
-  document.querySelectorAll('#tabs [data-tab]').forEach((b) => { b.hidden = b.dataset.tab === 'pengguna' ? !ME.izin.users : !ME.izin.media; });
+  document.querySelectorAll('#tabs [data-tab]').forEach((b) => { b.hidden = ['pengguna', 'akundonatur'].includes(b.dataset.tab) ? !ME.izin.users : !ME.izin.media; });
   $('vLogin').hidden = true; $('vApp').hidden = false;
-  if (ME.izin.users) await muatUsers();
+  if (ME.izin.users) { await muatUsers(); muatAkunDonatur().catch((x) => toast(x.message)); }
   if (!ME.izin.media) {
     if (ME.izin.users) return keTab('pengguna');
     $('vApp').hidden = true; $('vLogin').hidden = false;
