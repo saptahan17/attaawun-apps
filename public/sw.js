@@ -1,6 +1,6 @@
 // Service worker: simpan file aplikasi agar bisa dibuka offline di HP.
 // Naikkan CACHE setiap kali file aplikasi diubah.
-const CACHE = 'attaawun-v7';
+const CACHE = 'attaawun-v8';
 const FILES = [
   './', './index.html', './css/style.css', './css/tema.css', './fonts/plus-jakarta-sans-latin-wght-normal.woff2', './fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2', './js/pdf.js', './js/app.js', './js/akun.js', './js/yatim.js', './css/yatim.css',
   './data/kategori.json', './manifest.json',

@@ -34,7 +34,20 @@ function umur(tgl, ref = localDate()) {
   let bln = (Y - y) * 12 + (M - m) - (D < d ? 1 : 0);
   return bln < 0 ? null : { th: Math.floor(bln / 12), bln };
 }
-const umurTeks = (a) => { const u = umur(a.tglLahir); return !u ? '-' : u.th ? `${u.th} th` : `${u.bln} bln`; };
+// Bila tanggal lahir belum diketahui: pakai usia yang dicatat (a.usia) pada tanggal a.usiaPer, bertambah tiap tahun
+function umurAnak(a, ref = localDate()) {
+  const u = umur(a.tglLahir, ref);
+  if (u) return u;
+  if (a.usia === undefined || a.usia === null || a.usia === '') return null;
+  const per = /^\d{4}-\d{2}-\d{2}$/.test(a.usiaPer || '') ? a.usiaPer : ref;
+  const tambah = Math.max(0, Math.floor(hariSejakTgl(per, ref) / 365.25));
+  const th = Number(a.usia) + tambah;
+  return Number.isFinite(th) ? { th, bln: th * 12, kira: true } : null;
+}
+const hariSejakTgl = (dari, ke) => Math.floor((new Date(ke + 'T00:00:00') - new Date(dari + 'T00:00:00')) / 864e5);
+const umurTeks = (a) => { const u = umurAnak(a); return !u ? '-' : (u.kira ? '± ' : '') + (u.th ? `${u.th} th` : `${u.bln} bln`); };
+// kunci urut umur: tanggal lahir, atau perkiraan dari usia
+const kunciLahir = (a) => a.tglLahir || (umurAnak(a) ? `${Number(localDate().slice(0, 4)) - umurAnak(a).th}-07-01~` : '9999');
 const pantauAnak = (id) => pList().filter((p) => String(p.yatimId) === String(id)).sort((x, y) => y.tanggal.localeCompare(x.tanggal) || y.id - x.id);
 const santunanAnak = (id) => db.transaksi.filter((t) => String(t.yatimId) === String(id)).sort(byNewest);
 const hariSejak = (tgl) => Math.floor((new Date(localDate() + 'T00:00:00') - new Date(tgl + 'T00:00:00')) / 864e5);
@@ -85,7 +98,7 @@ function renderYatim() {
     (yState.st === 'semua' || statusYatim(a) === yState.st) &&
     (!q || [a.nama, a.panggilan, a.wali, a.sekolah, a.alamat, a.jenjang, a.nik].some((v) => String(v || '').toLowerCase().includes(q))));
   const lastP = (a) => (pantauAnak(a.id)[0] || {}).tanggal || '';
-  rows.sort(yState.sort === 'umur' ? (x, y) => (x.tglLahir || '').localeCompare(y.tglLahir || '')
+  rows.sort(yState.sort === 'umur' ? (x, y) => kunciLahir(x).localeCompare(kunciLahir(y))
     : yState.sort === 'pantau' ? (x, y) => lastP(x).localeCompare(lastP(y)) || x.nama.localeCompare(y.nama)
       : (x, y) => x.nama.localeCompare(y.nama, 'id'));
   $('yCount').textContent = `${rows.length} dari ${all.length} anak`;
@@ -186,7 +199,8 @@ function yForm(id) {
       ${fld('yPanggil', 'Nama panggilan', a.panggilan, 'maxlength="30"')}
       ${sel('yJk', 'Jenis kelamin *', [['', 'Pilih'], ['L', 'Laki-laki'], ['P', 'Perempuan']], a.jk)}
       ${fld('yTmpLahir', 'Tempat lahir', a.tempatLahir, 'maxlength="40"')}
-      ${fld('yTglLahir', 'Tanggal lahir *', a.tglLahir, 'type="date" required')}
+      ${fld('yTglLahir', 'Tanggal lahir *', a.tglLahir, 'type="date"')}
+      ${fld('yUsia', 'Usia (tahun) bila tgl lahir belum diketahui', a.tglLahir ? '' : umurAnak(a) ? umurAnak(a).th : '', 'inputmode="numeric" maxlength="2"')}
       ${fld('yNik', 'NIK', a.nik, 'inputmode="numeric" maxlength="16" placeholder="16 digit"')}
       ${fld('yKK', 'No. KK', a.noKK, 'inputmode="numeric" maxlength="16"')}
       ${area('yAlamat', 'Alamat', a.alamat)}
@@ -268,6 +282,7 @@ function yBaca() {
   const st = (id, tgl) => (v(id) === 'wafat' ? v(tgl) : '');
   return {
     nama: v('yNama').replace(/\s+/g, ' '), panggilan: v('yPanggil'), jk: v('yJk'), tempatLahir: v('yTmpLahir'), tglLahir: v('yTglLahir'),
+    usia: v('yTglLahir') || v('yUsia') === '' ? '' : Number(digits(v('yUsia'))), usiaPer: v('yTglLahir') || v('yUsia') === '' ? '' : localDate(),
     nik: v('yNik'), noKK: v('yKK'), alamat: v('yAlamat'), tinggal: v('yTinggal'), foto: yFoto,
     ayah: v('yAyah'), ayahStatus: v('yAyahSt'), tglWafatAyah: st('yAyahSt', 'yAyahWafat'),
     ibu: v('yIbu'), ibuStatus: v('yIbuSt'), tglWafatIbu: st('yIbuSt', 'yIbuWafat'),
@@ -281,7 +296,8 @@ function cekAnak(o, id) {
   const hari = localDate();
   if (o.nama.length < 2) return ['yNama', 'Nama lengkap wajib diisi'];
   if (!o.jk) return ['yJk', 'Pilih jenis kelamin'];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(o.tglLahir) || o.tglLahir > hari) return ['yTglLahir', 'Tanggal lahir belum benar'];
+  if (o.tglLahir ? (!/^\d{4}-\d{2}-\d{2}$/.test(o.tglLahir) || o.tglLahir > hari) : !(o.usia >= 0 && o.usia <= 25 && o.usia !== ''))
+    return ['yTglLahir', 'Isi tanggal lahir, atau usia bila tanggal lahir belum diketahui'];
   if (o.nik && o.nik.length !== 16) return ['yNik', 'NIK harus 16 digit'];
   if (o.noKK && o.noKK.length !== 16) return ['yKK', 'No. KK harus 16 digit'];
   if (o.nik && yList().some((a) => a.nik === o.nik && String(a.id) !== String(id))) return ['yNik', 'NIK ini sudah dipakai anak lain'];
@@ -295,7 +311,7 @@ function ySimpan() {
   const o = yBaca();
   const err = cekAnak(o, id);
   if (err) { if (err[0]) { $(err[0]).focus(); $(err[0]).classList.add('bad'); setTimeout(() => $(err[0]).classList.remove('bad'), 1500); } return toast(err[1]); }
-  Object.keys(o).forEach((k) => { if (o[k] === '' || o[k] === 0) delete o[k]; });
+  Object.keys(o).forEach((k) => { if (o[k] === '' || (o[k] === 0 && k !== 'usia')) delete o[k]; });
   o.binaan = o.binaan || 'aktif';
   const now = new Date().toISOString();
   let a = id && anak(id);
@@ -460,7 +476,7 @@ function yCSV() {
   if (!yList().length) return toast('Belum ada data anak');
   const q = (s) => '"' + String(s ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"';
   const kol = [['Nama', 'nama'], ['Panggilan', 'panggilan'], ['L/P', 'jk'], ['Tempat Lahir', 'tempatLahir'], ['Tanggal Lahir', 'tglLahir'],
-    ['Umur', (a) => umurTeks(a)], ['Status', (a) => statusYatim(a)], ['NIK', 'nik'], ['No KK', 'noKK'], ['Alamat', 'alamat'], ['Ayah', 'ayah'],
+    ['Usia', (a) => (umurAnak(a) ? umurAnak(a).th : '')], ['Umur', (a) => umurTeks(a)], ['Status', (a) => statusYatim(a)], ['NIK', 'nik'], ['No KK', 'noKK'], ['Alamat', 'alamat'], ['Ayah', 'ayah'],
     ['Status Ayah', 'ayahStatus'], ['Ibu', 'ibu'], ['Status Ibu', 'ibuStatus'], ['Wali', 'wali'], ['Hubungan Wali', 'hubWali'], ['HP Wali', 'hpWali'],
     ['Pekerjaan Wali', 'kerjaWali'], ['Penghasilan Wali', 'penghasilanWali'], ['Jenjang', 'jenjang'], ['Kelas', 'kelas'], ['Sekolah', 'sekolah'],
     ['Hafalan', 'hafalan'], ['Prestasi', 'prestasi'], ['Gol Darah', 'goldar'], ['Kesehatan', 'kesehatan'], ['Kebutuhan Khusus', 'kebutuhan'],
@@ -470,6 +486,110 @@ function yCSV() {
     .map((a) => kol.map(([, f]) => q(typeof f === 'function' ? f(a) : a[f])).join(','));
   // NIK & No KK diawali tanda petik agar tidak diubah jadi angka ilmiah oleh Excel
   unduh(`data-anak-yatim-${localDate()}.csv`, '\ufeff' + [kol.map((k) => k[0]).join(','), ...rows].join('\n').replace(/"(\d{16})"/g, '"\'$1"'), 'text/csv');
+}
+
+/* ---------- Import CSV (format ekspor aplikasi, atau kolom serupa) ---------- */
+function parseCSVTeks(text) {
+  const t = String(text).replace(/^\ufeff/, '');
+  const baris1 = t.split(/\r?\n/)[0] || '';
+  const sep = (baris1.match(/;/g) || []).length > (baris1.match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"' && t[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true; else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x.trim()));
+}
+const KOL_IMPORT = {
+  nama: ['nama', 'namalengkap', 'namaanak'], panggilan: ['panggilan', 'namapanggilan'], jk: ['lp', 'jk', 'jeniskelamin', 'kelamin'],
+  tempatLahir: ['tempatlahir'], tglLahir: ['tanggallahir', 'tgllahir'], usia: ['usia', 'umurtahun'], umurTeks: ['umur'],
+  nik: ['nik'], noKK: ['nokk', 'kk'], alamat: ['alamat'], rt: ['rt'], ayah: ['ayah', 'namaayah'], ayahStatus: ['statusayah'],
+  ibu: ['ibu', 'namaibu'], ibuStatus: ['statusibu'], wali: ['wali', 'namawali'], hubWali: ['hubunganwali'],
+  hpWali: ['hpwali', 'nohp', 'hp', 'nowa', 'contactperson', 'kontak', 'telepon'], kerjaWali: ['pekerjaanwali'], penghasilanWali: ['penghasilanwali'],
+  jenjang: ['jenjang'], kelas: ['kelas'], pendidikan: ['pendidikan'], sekolah: ['sekolah', 'namasekolah'], hafalan: ['hafalan'], prestasi: ['prestasi'],
+  goldar: ['goldarah', 'golongandarah'], kesehatan: ['kesehatan'], kebutuhan: ['kebutuhankhusus'], tglMasuk: ['mulaidibina'],
+  binaan: ['statusbinaan'], santunanRutin: ['santunanrutin'], catatan: ['catatan', 'keterangan']
+};
+const tglISO = (s) => {
+  const v = String(s || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const m = v.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
+};
+const hpBersih = (s) => { const d = String(s || '').replace(/\D/g, ''); return !d ? '' : d.startsWith('62') ? '0' + d.slice(2) : d.startsWith('8') ? '0' + d : d; };
+function jenjangDari(teks) {
+  const t = String(teks || '').trim(), m = t.match(/kelas\s*(\d{1,2})/i);
+  if (m) { const k = Number(m[1]); return { jenjang: k <= 6 ? 'SD/MI' : k <= 9 ? 'SMP/MTs' : 'SMA/SMK/MA', kelas: String(k) }; }
+  if (/^(tk|paud|ra)\b/i.test(t)) return { jenjang: 'PAUD/TK' };
+  const j = JENJANG.find((x) => x.toLowerCase() === t.toLowerCase());
+  return j ? { jenjang: j } : t ? { sekolah: t } : {};
+}
+function barisKeAnak(r, hari) {
+  const jkT = String(r.jk || '').toLowerCase().replace(/[^a-z]/g, '');
+  const o = {
+    nama: String(r.nama || '').trim().replace(/\s+/g, ' '), panggilan: (r.panggilan || '').trim(),
+    jk: /^(l|laki|lakilaki|pria)$/.test(jkT) ? 'L' : /^(p|perempuan|wanita)$/.test(jkT) ? 'P' : '',
+    tempatLahir: (r.tempatLahir || '').trim(), tglLahir: tglISO(r.tglLahir),
+    nik: String(r.nik || '').replace(/\D/g, ''), noKK: String(r.noKK || '').replace(/\D/g, ''),
+    alamat: (r.alamat || '').trim(), ayah: (r.ayah || '').trim(), ibu: (r.ibu || '').trim(),
+    ayahStatus: /wafat|meninggal|alm/i.test(r.ayahStatus || '') ? 'wafat' : /hidup/i.test(r.ayahStatus || '') ? 'hidup' : '',
+    ibuStatus: /wafat|meninggal|alm/i.test(r.ibuStatus || '') ? 'wafat' : /hidup/i.test(r.ibuStatus || '') ? 'hidup' : '',
+    wali: (r.wali || '').trim(), hubWali: (r.hubWali || '').trim(), hpWali: hpBersih(r.hpWali), kerjaWali: (r.kerjaWali || '').trim(),
+    penghasilanWali: Number(digits(r.penghasilanWali || '')) || 0, sekolah: (r.sekolah || '').trim(), hafalan: (r.hafalan || '').trim(),
+    prestasi: (r.prestasi || '').trim(), goldar: String(r.goldar || '').trim().toUpperCase(), kesehatan: (r.kesehatan || '').trim(),
+    kebutuhan: (r.kebutuhan || '').trim(), tglMasuk: tglISO(r.tglMasuk),
+    binaan: Object.keys(BINAAN).find((k) => k === String(r.binaan || '').toLowerCase() || BINAAN[k].toLowerCase() === String(r.binaan || '').toLowerCase()) || 'aktif',
+    santunanRutin: Number(digits(r.santunanRutin || '')) || 0, catatan: (r.catatan || '').trim()
+  };
+  const pd = r.jenjang ? jenjangDari(r.jenjang) : jenjangDari(r.pendidikan);
+  if (pd.jenjang) o.jenjang = pd.jenjang;
+  o.kelas = String(r.kelas || pd.kelas || '').trim();
+  if (pd.sekolah && !o.sekolah) o.sekolah = pd.sekolah;
+  if (r.rt && !/\bRT\b/i.test(o.alamat)) o.alamat = [o.alamat, `RT ${String(r.rt).trim().padStart(3, '0')}`].filter(Boolean).join(', ');
+  if (!o.tglLahir) {
+    const u = String(r.usia || '').trim() || (String(r.umurTeks || '').match(/(\d{1,2})\s*th/) || [])[1] || '';
+    if (/^\d{1,2}$/.test(u)) { o.usia = Number(u); o.usiaPer = hari; }
+  }
+  if (!o.wali && o.ibu && o.ibuStatus !== 'wafat') { o.wali = o.ibu; o.hubWali = o.hubWali || 'Ibu'; }
+  if (o.nik.length !== 16) delete o.nik;
+  if (o.noKK.length !== 16) delete o.noKK;
+  if (o.hpWali && !/^08\d{7,12}$/.test(o.hpWali)) o.hpWali = '';
+  Object.keys(o).forEach((k) => { if (o[k] === '' || (o[k] === 0 && k !== 'usia')) delete o[k]; });
+  return o;
+}
+async function yImportCSV(file) {
+  if (!guardUbah()) return;
+  let rows;
+  try { rows = parseCSVTeks(await file.text()); } catch (e) { return toast('File CSV tidak bisa dibaca'); }
+  if (rows.length < 2) return toast('CSV kosong');
+  const hd = rows[0].map((h) => h.toLowerCase().replace(/[^a-z]/g, ''));
+  const ix = Object.fromEntries(Object.entries(KOL_IMPORT).map(([k, al]) => [k, hd.findIndex((h) => al.includes(h))]).filter(([, i]) => i >= 0));
+  if (ix.nama === undefined) return toast('Kolom "Nama" tidak ditemukan di baris pertama CSV');
+  const hari = localDate(), now = new Date().toISOString();
+  let baru = 0, ganti = 0; const lewat = [];
+  const hasil = [];
+  rows.slice(1).forEach((r, i) => {
+    const mentah = Object.fromEntries(Object.entries(ix).map(([k, j]) => [k, r[j] || '']));
+    const o = barisKeAnak(mentah, hari);
+    if (!o.nama || o.nama.length < 2) { if (r.some((x) => x.trim())) lewat.push(`baris ${i + 2}: nama kosong`); return; }
+    const ada = (o.nik && yList().find((a) => a.nik === o.nik)) ||
+      yList().find((a) => a.nama.toLowerCase() === o.nama.toLowerCase() && (!o.tglLahir || !a.tglLahir || a.tglLahir === o.tglLahir));
+    hasil.push([o, ada]);
+    if (ada) ganti++; else baru++;
+  });
+  if (!hasil.length) return toast('Tidak ada data anak yang bisa di-import');
+  if (!confirm(`Import ${hasil.length} data anak dari ${file.name}?\n\n${baru} anak baru, ${ganti} anak yang sudah ada diperbarui (kolom kosong di CSV tidak menghapus data lama).` +
+    (lewat.length ? `\n${lewat.length} baris dilewati (${lewat.slice(0, 3).join('; ')}${lewat.length > 3 ? '; ...' : ''}).` : ''))) return;
+  hasil.forEach(([o, ada]) => {
+    if (ada) { Object.assign(ada, o, { diubah: now }); if (o.tglLahir) { delete ada.usia; delete ada.usiaPer; } }
+    else yList().push({ id: newId(), ...o, dibuat: now, diubah: now });
+  });
+  save(); render();
+  toast(`Import selesai ✓ ${baru} baru, ${ganti} diperbarui`);
 }
 
 /* ---------- Tautan santunan di form transaksi ---------- */
@@ -497,6 +617,8 @@ if ($('tab-yatim')) {
   $('btnYRestore').onclick = () => $('yRestoreIn').click();
   $('yRestoreIn').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) yRestore(f); };
   $('btnYCsv').onclick = yCSV;
+  $('btnYImport').onclick = () => guardUbah() && $('yImportIn').click();
+  $('yImportIn').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) yImportCSV(f); };
   $('btnYPdf').onclick = () => { if (!yList().length) return toast('Belum ada data anak'); unduh(`daftar-anak-yatim-${localDate()}.pdf`, pdfDaftar(), 'application/pdf'); };
   $('btnYShare').onclick = () => { if (!yList().length) return toast('Belum ada data anak'); bagikanTeks('Monitoring Anak Yatim', teksRingkasan()); };
   $('ovY').addEventListener('click', (e) => { if (e.target === $('ovY')) yClose(); });

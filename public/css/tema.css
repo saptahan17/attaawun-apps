@@ -80,7 +80,7 @@ body.need-login .app,body.need-login .bottom{display:none}
 #cardAkun .btn-row .btn[hidden]{display:none}
 /* akun lihat-saja (tim media / pengurus): sembunyikan tombol ubah */
 body.ro [data-add],body.ro #cardAnggaran #btnSimpanAnggaran,body.ro #fk,body.ro .kat-row .del,body.ro #btnRestore,
-body.ro [data-yadd],body.ro [data-yedit],body.ro [data-ydel],body.ro [data-ypantau],body.ro #btnYRestore,body.ro #btnHapus,body.ro #f .btn.p{display:none!important}
+body.ro [data-yadd],body.ro #btnYImport,body.ro [data-yedit],body.ro [data-ydel],body.ro [data-ypantau],body.ro #btnYRestore,body.ro #btnHapus,body.ro #f .btn.p{display:none!important}
 
 /* ---------- Tampilan HP (di bawah 640px) ---------- */
 @media (max-width:639px){
