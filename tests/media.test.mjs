@@ -50,7 +50,7 @@ test('admin wajib token valid; token kedaluwarsa & palsu ditolak', async () => {
   assert.equal((await call(app, 'GET', '/admin/konten', { token: tok.slice(0, -2) + 'xx' })).status, 401);
   const lain = createApp({ store, env: { ADMIN_PASSWORD: 'pw-lain' }, now: () => t });
   assert.equal((await call(lain, 'GET', '/admin/konten', { token: tok })).status, 401, 'ganti password membatalkan token');
-  t += 13 * 3600e3;
+  t += 8 * 24 * 3600e3;   // sesi berlaku 7 hari
   assert.equal((await call(app, 'GET', '/admin/konten', { token: tok })).status, 401);
 });
 

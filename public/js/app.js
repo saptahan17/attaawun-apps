@@ -310,6 +310,7 @@ $('budgetForm').addEventListener('input', (e) => {
 });
 // Simpan semua isian anggaran sekaligus. Dipanggil oleh tombol Simpan dan otomatis saat kolom ditinggalkan.
 function simpanAnggaran(pesan) {
+  if (!bisaUbah()) { if (pesan) guardUbah(); return; }
   let n = 0;
   $('budgetForm').querySelectorAll('[data-bid]').forEach((inp) => {
     const k = db.kategori.find((x) => x.id === inp.dataset.bid);
@@ -644,6 +645,7 @@ function shake(id) {
 
 $('f').addEventListener('submit', (e) => {
   e.preventDefault();
+  if (!guardUbah()) return;
   const sel = document.querySelector('input[name="kat"]:checked');
   const o = {
     tanggal: $('tgl').value,
@@ -676,6 +678,7 @@ $('f').addEventListener('submit', (e) => {
 });
 
 $('btnHapus').addEventListener('click', () => {
+  if (!guardUbah()) return;
   const t = db.transaksi.find((x) => x.id === editId);
   if (!t) return;
   db.transaksi = db.transaksi.filter((x) => x.id !== editId);
@@ -694,6 +697,7 @@ $('emojiPick').addEventListener('click', (e) => {
 });
 $('fk').addEventListener('submit', (e) => {
   e.preventDefault();
+  if (!guardUbah()) return;
   const nama = $('kNama').value.trim();
   if (!nama) return;
   if (db.kategori.some((k) => k.nama.toLowerCase() === nama.toLowerCase())) return toast('Pos sudah ada');
@@ -711,6 +715,7 @@ $('fk').addEventListener('submit', (e) => {
 $('kList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-delkat]');
   if (!b) return;
+  if (!guardUbah()) return;
   const id = b.dataset.delkat;
   const n = db.transaksi.filter((t) => t.kategori === id).length;
   if (n) return toast(`Tidak bisa dihapus: dipakai ${n} transaksi`);
@@ -738,7 +743,7 @@ async function unduh(nama, isi, type, tanpaShare = false) {
 }
 $('btnBackup').addEventListener('click', () =>
   unduh(`backup-attaawun-${localDate()}.json`, JSON.stringify(db, null, 2), 'application/json'));
-$('btnRestore').addEventListener('click', () => $('restore').click());
+$('btnRestore').addEventListener('click', () => guardUbah() && $('restore').click());
 $('restore').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   e.target.value = '';
@@ -809,9 +814,9 @@ function trackChanges() {
   saveSync();
 }
 function scheduleSync() {
-  if (!sync.id) return;
+  if (!sync.id && !serverMode()) return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => sinkron(), 1500);
+  syncTimer = setTimeout(() => sinkron(), serverMode() ? 4000 : 1500);   // server: hemat kuota tulis
 }
 
 /* ---- Kriptografi (Web Crypto, bawaan browser) ---- */
@@ -913,6 +918,7 @@ const payloadOf = () => ({
 });
 
 async function sinkron(manual = false) {
+  if (serverMode()) return sinkronServer(manual);   // login akun (js/akun.js)
   if (!sync.id) return;
   if (syncBusy) { syncAgain = true; return; }
   if (!navigator.onLine) { setSyncState('offline'); if (manual) toast('Tidak ada koneksi internet'); return; }
@@ -955,6 +961,7 @@ async function sinkron(manual = false) {
 const jam = (t) => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 function setSyncState(s, msg = '') { syncState = { s, msg }; renderSync(); }
 function renderSync() {
+  if (serverMode()) return renderSyncServer();
   const on = !!sync.id;
   $('syncOff').hidden = on;
   $('syncOn').hidden = !on;
@@ -975,6 +982,21 @@ function renderSync() {
     sync.oleh && sync.waktuData ? `data terakhir diubah oleh ${esc(sync.oleh)} (${jam(sync.waktuData)})` : ''
   ].filter(Boolean).join(' · ');
   $('syncStatus').innerHTML = `${main}<small>${detail}${pending}</small>`;
+}
+
+function renderSyncServer() {
+  const { s, msg } = syncState;
+  const icon = s === 'busy' ? '<b>⟳</b>' : s === 'err' ? '⚠️' : s === 'offline' ? '📴' : '☁️';
+  $('syncDot').hidden = false;
+  $('syncDot').innerHTML = `${icon}<span>${s === 'ok' || s === 'idle' ? '✓' : ''}</span>`;
+  $('syncDot').className = 'sync-dot ' + (s === 'err' ? 'err' : s === 'busy' ? 'busy' : '');
+  $('syncDot').dataset.scroll = 'cardAkun';
+  const main = s === 'busy' ? '⟳ Menyinkronkan…' : s === 'err' ? '⚠️ ' + esc(msg)
+    : s === 'offline' ? '📴 Offline. Perubahan dikirim saat online' : '☁️ Tersimpan di server yayasan';
+  const detail = [sync.terakhir ? `cek terakhir ${jam(sync.terakhir)}` : '',
+    sync.oleh && sync.waktuData ? `terakhir diubah oleh ${esc(sync.oleh)} (${jam(sync.waktuData)})` : '',
+    sync.belumTerkirim && bisaUbah() ? 'ada perubahan yang belum terkirim' : ''].filter(Boolean).join(' · ');
+  $('akStatus').innerHTML = `${main}<small>${detail}</small>`;
 }
 
 /* ---- Hubungkan / putuskan ---- */
@@ -1076,9 +1098,11 @@ function initSync() {
 
   renderSync();
   window.addEventListener('online', () => sinkron());
-  window.addEventListener('offline', () => sync.id && setSyncState('offline'));
-  setInterval(() => { if (document.visibilityState === 'visible') sinkron(); }, 60000);
+  window.addEventListener('offline', () => (sync.id || serverMode()) && setSyncState('offline'));
+  // cek data baru: tiap 1 menit (kode yayasan) atau 10 menit (akun server, hemat kuota baca)
+  setInterval(() => { if (document.visibilityState === 'visible') sinkron(); }, serverMode() ? 600000 : 60000);
+  renderAkun();
   sinkron();
 }
 
-init();
+// Aplikasi dimulai dari js/akun.js (dimuat terakhir): minta login dulu bila dibuka dari situs.

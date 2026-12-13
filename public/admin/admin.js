@@ -13,7 +13,12 @@ const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOff
 const fmtTgl = (s) => (s ? new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 const fmtHp = (h) => (h ? '0' + String(h).replace(/^62/, '') : '');
 let S = { konten: [], crm: { donatur: [], template: [], broadcast: [], profil: {} } };
-let token = sessionStorage.getItem('attaawun-admin') || '';
+// Sesi bersama dengan aplikasi utama (js/akun.js)
+const AUTH_KEY = 'attaawun-auth';
+let AUTH = (() => { try { return JSON.parse(localStorage.getItem(AUTH_KEY)) || null; } catch { return null; } })();
+let token = (AUTH && AUTH.token) || '';
+let ME = null;
+const PERAN = { admin: 'Admin', bendahara: 'Bendahara', media: 'Tim Media', pengurus: 'Pengurus (lihat saja)' };
 
 /* ---------- utilitas ---------- */
 let toastT;
@@ -43,14 +48,25 @@ $('fLogin').onsubmit = async (e) => {
   e.preventDefault();
   $('loginMsg').textContent = 'Memeriksa…';
   try {
-    const d = await api('/login', { method: 'POST', body: { password: $('pw').value } });
-    token = d.token; sessionStorage.setItem('attaawun-admin', token); $('pw').value = ''; $('loginMsg').textContent = '';
+    const d = await api('/login', { method: 'POST', body: { username: $('un').value.trim(), password: $('pw').value } });
+    token = d.token; AUTH = { token, user: d.user, exp: Date.now() + d.berlaku * 3600e3 };
+    localStorage.setItem(AUTH_KEY, JSON.stringify(AUTH)); $('pw').value = ''; $('loginMsg').textContent = '';
     await mulai();
   } catch (err) { $('loginMsg').textContent = err.message; }
 };
-function keluar() { token = ''; sessionStorage.removeItem('attaawun-admin'); $('vApp').hidden = true; $('vLogin').hidden = false; tutup(); }
+function keluar() { token = ''; AUTH = null; localStorage.removeItem(AUTH_KEY); $('vApp').hidden = true; $('vLogin').hidden = false; tutup(); }
 $('btnLogout').onclick = keluar;
 async function mulai() {
+  ME = await api('/admin/me');
+  document.querySelectorAll('#tabs [data-tab]').forEach((b) => { b.hidden = b.dataset.tab === 'pengguna' ? !ME.izin.users : !ME.izin.media; });
+  $('vLogin').hidden = true; $('vApp').hidden = false;
+  if (ME.izin.users) await muatUsers();
+  if (!ME.izin.media) {
+    if (ME.izin.users) return keTab('pengguna');
+    $('vApp').hidden = true; $('vLogin').hidden = false;
+    $('loginMsg').innerHTML = `Akun ${esc(ME.nama)} (${esc(PERAN[ME.role])}) tidak punya akses admin. <a href="/">Kembali ke aplikasi</a>`;
+    return;
+  }
   const [k, c] = await Promise.all([api('/admin/konten'), api('/admin/crm')]);
   S.konten = k.items; S.crm = c;
   try { const p = await (await fetch(API + '/profil')).json(); if (p.maxFile) MAX_FILE = p.maxFile; } catch { /* pakai bawaan */ }
@@ -420,4 +436,45 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.row[data-act]')) { e.preventDefault(); e.target.click(); } });
 
-if (token) mulai().catch(() => keluar()); else $('pw').focus();
+/* =================== PENGGUNA =================== */
+let USERS = [];
+async function muatUsers() { USERS = (await api('/admin/users')).list; renderUsers(); }
+function renderUsers() {
+  $('uList').innerHTML = `<div class="row" style="cursor:default"><div class="th">⭐</div><div class="mid"><div class="t">Administrator</div><small>@admin · akun utama (password dari ADMIN_PASSWORD)</small></div><div class="side"><span class="badge">Admin</span></div></div>` +
+    USERS.map((u) => `<div class="row" data-act="userEdit" data-id="${u.id}" role="button" tabindex="0"><div class="th">👤</div>
+    <div class="mid"><div class="t">${esc(u.nama)}</div><small>@${esc(u.username)}</small></div>
+    <div class="side"><span class="badge">${esc(PERAN[u.role] || u.role)}</span>${u.aktif ? '' : '<span class="badge off">Nonaktif</span>'}</div></div>`).join('');
+}
+function userForm(id) {
+  const u = USERS.find((x) => x.id === id) || { role: 'pengurus', aktif: true };
+  sheet(`${head(u.id ? 'Ubah Pengguna' : 'Pengguna Baru')}
+  <form id="fUser" novalidate autocomplete="off"><div class="fgrid">
+    ${fld('ufNama', 'Nama *', u.nama, 'maxlength="60" required')}
+    ${fld('ufUser', 'Username *', u.username, `maxlength="30" autocapitalize="none" spellcheck="false" ${u.id ? 'disabled' : 'required placeholder="mis. bendahara"'}`)}
+    ${sel('ufRole', 'Peran', Object.entries(PERAN), u.role)}
+    ${fld('ufPw', u.id ? 'Password baru (kosongkan bila tidak diganti)' : 'Password * (min. 8 karakter)', '', 'type="password" autocomplete="new-password" maxlength="100"')}
+    <label class="chk wide"><input type="checkbox" id="ufAktif" ${u.aktif ? 'checked' : ''}> Akun aktif (bisa masuk)</label>
+  </div>
+  <div class="sa">${u.id ? `<button type="button" class="btn danger" data-act="userHapus" data-id="${u.id}">Hapus</button>` : ''}<button type="submit" class="btn p">💾 Simpan</button></div></form>`);
+  $('fUser').onsubmit = coba(async (e) => {
+    e.preventDefault();
+    const b = { nama: $('ufNama').value, username: $('ufUser').value, role: $('ufRole').value, aktif: $('ufAktif').checked };
+    if ($('ufPw').value) b.password = $('ufPw').value;
+    const d = await api('/admin/users' + (u.id ? '/' + u.id : ''), { method: u.id ? 'PUT' : 'POST', body: b });
+    if (u.id) USERS = USERS.map((x) => (x.id === u.id ? d : x)); else USERS.push(d);
+    tutup(); renderUsers(); toast(u.id ? 'Pengguna diperbarui ✓' : `Akun @${d.username} dibuat ✓ Kirim username & password ke ${d.nama}`);
+  });
+}
+const hapusUser = coba(async (id) => {
+  const u = USERS.find((x) => x.id === id);
+  if (!u || !confirm(`Hapus akun ${u.nama} (@${u.username})?`)) return;
+  await api('/admin/users/' + id, { method: 'DELETE' });
+  USERS = USERS.filter((x) => x.id !== id); tutup(); renderUsers(); toast('Pengguna dihapus');
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act="userBaru"],[data-act="userEdit"],[data-act="userHapus"]'); if (!b) return;
+  ({ userBaru: () => userForm(), userEdit: () => userForm(b.dataset.id), userHapus: () => hapusUser(b.dataset.id) })[b.dataset.act]();
+});
+
+if (token) mulai().then(() => { if (location.hash === '#pengguna' && ME && ME.izin.users) keTab('pengguna'); }).catch(() => keluar());
+else { if (AUTH === null) $('un').value = ''; $('un').focus(); }

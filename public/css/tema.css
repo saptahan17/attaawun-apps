@@ -62,6 +62,26 @@ h3{font-weight:700;letter-spacing:-.01em}
 a.btn{text-decoration:none}
 .katgrid input:checked+.kt{background:var(--pri-t)}
 
+/* ---------- Login & akun ---------- */
+body.need-login .app,body.need-login .bottom{display:none}
+.login-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 18px 20px;
+  background:linear-gradient(160deg,var(--pri-t) 0%,var(--bg) 60%)}
+.login-gate[hidden]{display:none}
+.lg-card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:24px 20px;box-shadow:var(--shadow);text-align:center}
+.lg-card img{width:84px;height:84px;margin:0 auto 6px;display:block}
+.lg-card h1{margin:4px 0 0;font-size:1.3rem;color:var(--pri-d)}
+.lg-card .lbl{text-align:left;margin:14px 0 6px}
+.lg-card .btn{margin-top:16px}
+.lg-msg{min-height:1.2em;color:var(--out);font-size:.88rem;margin:10px 0 0}
+.ak-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ak-av{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--pri-t);font-size:1.3rem;flex:none}
+.ak-row b{display:block;font-size:1.02rem}.ak-row small{display:block}
+#cardAkun .btn-row{margin-bottom:10px}
+#cardAkun .btn-row .btn[hidden]{display:none}
+/* akun lihat-saja (tim media / pengurus): sembunyikan tombol ubah */
+body.ro [data-add],body.ro #cardAnggaran #btnSimpanAnggaran,body.ro #fk,body.ro .kat-row .del,body.ro #btnRestore,
+body.ro [data-yadd],body.ro [data-yedit],body.ro [data-ydel],body.ro [data-ypantau],body.ro #btnYRestore,body.ro #btnHapus,body.ro #f .btn.p{display:none!important}
+
 /* ---------- Tampilan HP (di bawah 640px) ---------- */
 @media (max-width:639px){
   .top{gap:8px;padding-bottom:8px}

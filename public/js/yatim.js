@@ -173,6 +173,7 @@ const ST_ORTU = [['', '-'], ['hidup', 'Masih hidup'], ['wafat', 'Wafat']];
 let yFoto = '';
 
 function yForm(id) {
+  if (!guardUbah()) return;
   const a = (id && anak(id)) || {};
   yFoto = a.foto || '';
   ySheet(`${head(a.id ? 'Ubah Data Anak' : 'Tambah Anak', a.id ? 'detail:' + a.id : '')}
@@ -289,6 +290,7 @@ function cekAnak(o, id) {
   return null;
 }
 function ySimpan() {
+  if (!guardUbah()) return;
   const id = $('yForm').dataset.id;
   const o = yBaca();
   const err = cekAnak(o, id);
@@ -304,6 +306,7 @@ function ySimpan() {
   yDetail(a.id);
 }
 function yHapus(id) {
+  if (!guardUbah()) return;
   const a = anak(id);
   if (!a) return;
   const ps = pantauAnak(id), ts = santunanAnak(id);
@@ -319,6 +322,7 @@ function yHapus(id) {
 
 /* ---------- Catatan perkembangan ---------- */
 function yPantauForm(yid, pid) {
+  if (!guardUbah()) return;
   const a = anak(yid), p = pid ? pList().find((x) => String(x.id) === String(pid)) : null;
   if (!a) return;
   ySheet(`${head(p ? 'Ubah Catatan' : 'Catat Perkembangan', 'detail:' + a.id)}
@@ -440,6 +444,7 @@ function yBackup() {
   unduh(`yatim-attaawun-${localDate()}.json`, JSON.stringify(isi, null, 2), 'application/json');
 }
 async function yRestore(file) {
+  if (!guardUbah()) return;
   try {
     const d = JSON.parse(await file.text());
     if (!Array.isArray(d.yatim) || !validYatim(d)) throw new Error('format');

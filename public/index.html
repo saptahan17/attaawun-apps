@@ -19,6 +19,22 @@
 <link rel="stylesheet" href="css/yatim.css">
 </head>
 <body>
+<!-- Login (dibuka dari situs) -->
+<div class="login-gate" id="loginGate" hidden>
+  <form class="lg-card" id="lgForm" autocomplete="on">
+    <img src="icons/logo-96.png" alt="Logo At-Ta'awun">
+    <h1>Attaawun Apps</h1>
+    <p class="mut">Pondok At-Ta'awun Citayam</p>
+    <label class="lbl" for="lgUser">Username</label>
+    <input id="lgUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="mis. bendahara">
+    <label class="lbl" for="lgPw">Password</label>
+    <input id="lgPw" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn p" type="submit">Masuk</button>
+    <p class="lg-msg" id="lgMsg" role="alert"></p>
+    <p class="mut small">Belum punya akun? Minta ke admin yayasan. <a href="/media/">Lihat halaman syiar</a></p>
+  </form>
+</div>
+
 <div class="app">
 
   <!-- Sidebar (tablet / laptop) -->
@@ -161,6 +177,18 @@
             <h3>Daftar Pos</h3>
             <div id="kList"></div>
           </div>
+          <div class="card span2" id="cardAkun" hidden>
+            <h3>👤 Akun</h3>
+            <div class="ak-row"><span class="ak-av">👤</span><div><b id="akNama"></b><small id="akInfo" class="mut"></small></div></div>
+            <div class="sync-status" id="akStatus"></div>
+            <div class="btn-row">
+              <button class="btn p" id="btnAkSync">⟳ Sinkronkan sekarang</button>
+              <button class="btn s" id="btnAkPw">🔑 Ganti password</button>
+              <a class="btn s" id="btnAkUsers" href="/admin/#pengguna">👥 Kelola pengguna</a>
+              <a class="btn s" id="btnAkMedia" href="/admin/">📣 Admin media &amp; broadcast</a>
+            </div>
+            <button class="btn danger" id="btnAkKeluar">Keluar</button>
+          </div>
           <div class="card span2" id="cardSync">
             <h3>👥 Sinkronisasi Pengurus</h3>
             <div id="syncOff">
@@ -290,5 +318,6 @@
 <script src="js/pdf.js"></script>
 <script src="js/app.js"></script>
 <script src="js/yatim.js"></script>
+<script src="js/akun.js"></script>
 </body>
 </html>

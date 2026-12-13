@@ -15,9 +15,10 @@
 <section class="login" id="vLogin">
   <form class="card" id="fLogin">
     <img src="/icons/logo-96.png" alt="Logo At-Ta'awun">
-    <h1>Admin Media &amp; Broadcast</h1>
+    <h1>Admin Attaawun Apps</h1>
     <p class="mut small">Attaawun Apps · Pondok At-Ta'awun Citayam</p>
-    <input type="password" id="pw" placeholder="Password admin" autocomplete="current-password" required>
+    <input id="un" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required style="margin-top:8px">
     <button class="btn p" style="width:100%;margin-top:10px" type="submit">Masuk</button>
     <p class="mut small" id="loginMsg"></p>
     <p class="small"><a href="/media/">Lihat halaman publik</a> · <a href="/">Attaawun Apps</a></p>
@@ -27,6 +28,7 @@
 <div id="vApp" hidden>
   <header class="adm-top"><div class="wrap">
     <a class="brand" href="/admin/"><img src="/icons/logo-96.png" alt=""><div><b>Media &amp; Broadcast</b><small>Attaawun Apps</small></div></a>
+    <a class="btn g sm" href="/">🏠 Aplikasi</a>
     <a class="btn g sm" href="/media/" target="_blank" rel="noopener">👁 Publik</a>
     <button class="btn g sm" id="btnLogout">Keluar</button>
   </div></header>
@@ -36,6 +38,7 @@
     <button data-tab="donatur">👥 Donatur</button>
     <button data-tab="template">📝 Template</button>
     <button data-tab="profil">🏠 Profil</button>
+    <button data-tab="pengguna" hidden>👤 Pengguna</button>
   </nav>
 
   <main class="wrap">
@@ -98,6 +101,14 @@
       <div class="fab-bar"><button class="btn p" data-act="templateBaru">＋ Template</button></div>
       <p class="mut small">Kode yang diganti otomatis: {nama} {sapaan} {yayasan} {judul} {ringkasan} {link} {rekening} {wa} {tanggal}</p>
       <div id="tList"></div>
+    </section>
+
+    <section class="pane" id="pane-pengguna">
+      <div class="fab-bar"><button class="btn p" data-act="userBaru">＋ Pengguna</button></div>
+      <p class="mut small">Akun untuk masuk ke Attaawun Apps. <b>Admin</b>: semua menu &amp; kelola pengguna · <b>Bendahara</b>: ubah keuangan, anak yatim &amp; media ·
+        <b>Tim Media</b>: konten, donatur &amp; broadcast, keuangan hanya lihat · <b>Pengurus</b>: hanya melihat keuangan &amp; anak yatim.
+        Akun utama <code>admin</code> memakai password dari environment variable <code>ADMIN_PASSWORD</code>.</p>
+      <div id="uList"></div>
     </section>
 
     <section class="pane" id="pane-profil">
