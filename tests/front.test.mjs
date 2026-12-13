@@ -46,7 +46,7 @@ test('admin: isi template, rapikan sapaan kosong, tautan konten, WA link', () =>
 });
 
 test('publik: isi konten di-escape (tanpa XSS), tautan & tebal', () => {
-  const c = load('media/media.js', `;globalThis.h = isiHTML('Halo <img src=x onerror=alert(1)> *Penting*\\nbaris\\n\\nLihat https://contoh.id/a?b=1. "kutip"'); globalThis.y = ytId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3');`);
+  const c = load('media/portal.js', `;globalThis.h = isiHTML('Halo <img src=x onerror=alert(1)> *Penting*\\nbaris\\n\\nLihat https://contoh.id/a?b=1. "kutip"'); globalThis.y = ytId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3');`);
   assert.ok(!c.h.includes('<img'), 'tag HTML dari isi tidak dirender');
   assert.ok(c.h.includes('&lt;img src=x onerror=alert(1)&gt;'));
   assert.ok(c.h.includes('<b>Penting</b>') && c.h.includes('<br>') && (c.h.match(/<p>/g) || []).length === 2);

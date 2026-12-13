@@ -4,53 +4,46 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a999c">
-<title>Dokumentasi &amp; Syiar · Yayasan Attaawun</title>
-<meta name="description" content="Dokumentasi kegiatan, syiar, kajian, dan laporan penyaluran Pondok At-Ta'awun Citayam.">
-<meta property="og:title" content="Dokumentasi &amp; Syiar · Yayasan Attaawun">
-<meta property="og:description" content="Kabar kegiatan, syiar, dan laporan penyaluran Pondok At-Ta'awun Citayam.">
+<title>Yayasan Attaawun · Donasi, Zakat &amp; Kabar Kebaikan</title>
+<meta name="description" content="Salurkan zakat, infaq, sedekah dan donasi program untuk anak yatim binaan Pondok At-Ta'awun Citayam. Transparan, mudah, langsung ke rekening yayasan.">
+<meta property="og:title" content="Yayasan Attaawun · Donasi, Zakat &amp; Kabar Kebaikan">
+<meta property="og:description" content="Zakat, infaq, sedekah &amp; program untuk anak yatim binaan Pondok At-Ta'awun Citayam.">
 <meta property="og:image" content="/icons/icon-512.png">
 <link rel="icon" type="image/png" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preload" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/syiar.css">
+<link rel="stylesheet" href="/css/portal.css">
 </head>
 <body>
 <header class="hdr"><div class="wrap">
-  <a class="brand" href="/media/" data-home><img src="/icons/logo-96.png" alt="Logo At-Ta'awun"><div><b id="pNama">Yayasan Attaawun</b><small>Pondok At-Ta'awun Citayam</small></div></a>
-  <a class="btn p sm" href="#donasi">🤲 Donasi</a>
+  <a class="brand" href="#/"><img src="/icons/logo-96.png" alt="Logo At-Ta'awun"><div><b id="pNama">Yayasan Attaawun</b><small>Pondok At-Ta'awun Citayam</small></div></a>
+  <nav class="topnav" aria-label="Menu utama">
+    <a href="#/" data-nav="beranda">Beranda</a><a href="#/program" data-nav="program">Program</a><a href="#/zakat" data-nav="zakat">Zakat</a>
+    <a href="#/infaq" data-nav="infaq">Infaq</a><a href="#/kabar" data-nav="kabar">Kabar</a>
+  </nav>
+  <a class="btn g sm" href="#/akun" id="btnAkun" aria-label="Akun donatur">👤 <span id="akunLbl">Masuk</span></a>
+  <a class="btn p sm hide-m" href="#/infaq">🤲 Donasi</a>
 </div></header>
 
-<main id="vList">
-  <section class="hero-s"><div class="wrap">
-    <h1>Dokumentasi &amp; Syiar</h1>
-    <p id="pTag">Kabar kegiatan, syiar, kajian, dan laporan penyaluran amanah dari para donatur.</p>
-    <div class="btns"><a class="btn p" href="#donasi">🤲 Ikut berdonasi</a><a class="btn s" id="pWaTop" href="#donasi">💬 Hubungi kami</a></div>
-  </div></section>
-  <div class="wrap">
-    <div class="tools">
-      <div class="chips" id="kat" role="tablist" aria-label="Kategori"></div>
-      <input type="search" id="q" placeholder="🔍  Cari kegiatan atau artikel" autocomplete="off" aria-label="Cari">
-    </div>
-    <div class="grid" id="grid" aria-live="polite"></div>
-    <div class="more"><button class="btn s" id="more" hidden>Muat lebih banyak</button></div>
+<main id="view" tabindex="-1" aria-live="polite"></main>
+
+<footer class="ftr"><div class="wrap ftr-grid">
+  <div><b id="fNama">Yayasan Attaawun</b><p class="mut" id="pAlamat">Pondok At-Ta'awun Citayam</p></div>
+  <div class="ftr-links">
+    <a href="#/program">Program</a><a href="#/zakat">Kalkulator zakat</a><a href="#/kabar">Kabar &amp; laporan</a>
+    <a id="pIg" href="#" hidden target="_blank" rel="noopener">Instagram</a><a id="pYt" href="#" hidden target="_blank" rel="noopener">YouTube</a>
+    <a id="pWaF" href="#" hidden target="_blank" rel="noopener">WhatsApp</a><a href="/" class="mut">Pengurus</a>
   </div>
-</main>
-
-<main id="vDet" hidden><div class="wrap"><article class="det" id="det"></article></div></main>
-
-<div class="wrap"><section class="donasi" id="donasi">
-  <h2>🤲 Salurkan infaq, zakat &amp; sedekah</h2>
-  <p class="mut">Setiap rupiah disalurkan untuk anak yatim, pendidikan santri, dan dakwah. Laporan penyalurannya kami bagikan di halaman ini.</p>
-  <pre id="pRek">Info rekening akan segera tersedia.</pre>
-  <a class="btn wa" id="pWa" href="#" hidden target="_blank" rel="noopener">💬 Konfirmasi donasi via WhatsApp</a>
-</section></div>
-
-<footer class="ftr"><div class="wrap">
-  <span id="pAlamat">Pondok At-Ta'awun Citayam</span>
-  <a id="pIg" href="#" hidden target="_blank" rel="noopener">Instagram</a>
-  <a id="pYt" href="#" hidden target="_blank" rel="noopener">YouTube</a>
-  <a href="/admin/" class="mut">Admin</a>
 </div></footer>
+
+<nav class="botnav" aria-label="Menu">
+  <a href="#/" data-nav="beranda"><span>🏠</span>Beranda</a>
+  <a href="#/program" data-nav="program"><span>🎯</span>Program</a>
+  <a href="#/infaq" data-nav="infaq" class="bn-fab"><span>🤲</span>Donasi</a>
+  <a href="#/zakat" data-nav="zakat"><span>🧮</span>Zakat</a>
+  <a href="#/akun" data-nav="akun"><span>👤</span>Akun</a>
+</nav>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto">
   <button class="x" id="lbX" aria-label="Tutup">✕</button>
@@ -59,6 +52,9 @@
   <button class="nv r" id="lbN" aria-label="Berikutnya">›</button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/media/media.js"></script>
+<script src="/js/vendor/qrcode.js"></script>
+<script src="/js/qris.js"></script>
+<script src="/js/pdf.js"></script>
+<script src="/media/portal.js"></script>
 </body>
 </html>

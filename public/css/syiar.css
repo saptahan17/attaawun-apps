@@ -170,3 +170,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0
 @media (min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}.hero-s{padding:48px 0 52px}}
 @media (max-width:380px){.brand small{display:none}.hdr .btn{padding:8px 10px;font-size:.82rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Admin: donasi & pembayaran */
+.dn-stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.dn-s{background:var(--card,#fff);border:1px solid var(--bd,#e2e8f0);border-radius:12px;padding:12px 14px}
+.dn-s small{display:block;color:var(--mut,#64748b);font-size:.78rem}.dn-s b{font-size:1.1rem}
+#dnF{display:flex;gap:4px;margin:8px 0;overflow-x:auto}#dnF button{padding:8px 14px;border-radius:9px;font-weight:600;font-size:.88rem;white-space:nowrap}
+#dnF button.on{background:var(--pri,#0a999c);color:#fff}
+.bank-row{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:8px;margin-bottom:8px}
+@media(max-width:600px){.bank-row{grid-template-columns:1fr}}

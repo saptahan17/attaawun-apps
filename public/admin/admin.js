@@ -72,6 +72,8 @@ async function mulai() {
   try { const p = await (await fetch(API + '/profil')).json(); if (p.maxFile) MAX_FILE = p.maxFile; } catch { /* pakai bawaan */ }
   $('vLogin').hidden = true; $('vApp').hidden = false;
   renderSemua();
+  try { await muatDonasi(); renderProfilBayar(); } catch (x) { toast(x.message); }
+  keTab('program');
 }
 function renderSemua() { renderKonten(); renderDonatur(); renderTemplate(); renderProfil(); renderBroadcastForm(); renderRiwayat(); }
 document.getElementById('tabs').addEventListener('click', (e) => {
@@ -419,8 +421,8 @@ function renderProfil() {
 $('fProfil').onsubmit = coba(async (e) => {
   e.preventDefault();
   S.crm.profil = await api('/admin/profil', { method: 'PUT', body: { nama: $('prNama').value, wa: $('prWa').value, tagline: $('prTag').value, alamat: $('prAlamat').value,
-    rekening: $('prRek').value, instagram: $('prIg').value, youtube: $('prYt').value, situs: $('prSitus').value } });
-  renderProfil(); renderPv(); toast('Profil tersimpan ✓');
+    rekening: $('prRek').value, instagram: $('prIg').value, youtube: $('prYt').value, situs: $('prSitus').value, ...bacaProfilBayar() } });
+  renderProfil(); renderProfilBayar(); renderPv(); toast('Profil tersimpan ✓');
 });
 
 /* ---------- aksi umum ---------- */
