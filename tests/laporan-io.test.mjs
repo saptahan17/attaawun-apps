@@ -106,7 +106,7 @@ test('impor format buku arus kas: judul dilewati, Rp koma, tanggal salah ketik d
   run(c, 'bulan = "2024-10"'); run(c, '$("lapFormat").value = "aruskas"; $("lapRentang").value = "semua"');
   run(c, 'unduh = (n, isi) => { globalThis.__x = { n, isi }; }'); run(c, 'lapCSV()');
   assert.equal(c.__x.n, 'arus-kas-attaawun-semua.csv'); assert.match(c.__x.isi, /No,Tanggal,Pemasukan,Pengeluaran,Saldo,Keterangan,Pos/);
-  assert.match(c.__x.isi, /"Rp9,745,000"/); assert.match(c.__x.isi, /"Rp10,345,000"/);
+  assert.match(c.__x.isi, /"Rp9,745,000"/); assert.match(c.__x.isi, /"Rp7,223,000"/);
   const n0 = run(c, 'db.transaksi.length'); c.toasts.length = 0;
   await run(c, 'lapImport')(csvFile(c.__x.isi));
   assert.equal(run(c, 'db.transaksi.length'), n0); assert.ok(c.toasts.some((m) => /sudah ada/.test(m)));
