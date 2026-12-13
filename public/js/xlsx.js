@@ -92,3 +92,71 @@ ${baris.length ? `<definedNames><definedName name="_xlnm._FilterDatabase" localS
     ]);
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---------- Pembaca .xlsx (impor): sheet pertama -> array baris berisi teks ---------- */
+(function (root) {
+  'use strict';
+  const LK = (root.LK = root.LK || {});
+  const td = new TextDecoder();
+  const unx = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&amp;/g, '&');
+  async function inflate(bytes) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('Browser ini belum bisa membuka file Excel terkompresi. Simpan sebagai CSV lalu impor.');
+    const rs = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(rs).arrayBuffer());
+  }
+  async function bacaZip(buf) {
+    const u = new Uint8Array(buf), v = new DataView(buf);
+    let e = -1;
+    for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('Bukan file Excel (.xlsx) yang valid');
+    const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true);
+    const out = {};
+    for (let i = 0; i < n; i++) {
+      if (v.getUint32(p, true) !== 0x02014b50) throw new Error('File Excel rusak');
+      const metode = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), el = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+      const nama = td.decode(u.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + el + cl;
+      if (!/^xl\/(worksheets\/sheet\d+\.xml|sharedStrings\.xml|styles\.xml)$/.test(nama)) continue;
+      const ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), data = u.subarray(ds, ds + csize);
+      if (metode !== 0 && metode !== 8) throw new Error('Format kompresi Excel tidak didukung');
+      out[nama] = td.decode(metode === 0 ? data : await inflate(data));
+    }
+    return out;
+  }
+  const kol = (ref) => { let n = 0; for (const c of ref.replace(/\d/g, '')) n = n * 26 + c.charCodeAt(0) - 64; return n - 1; };
+  const tgl = (n) => new Date(Date.UTC(1899, 11, 30) + Math.round(n * 864e5)).toISOString().slice(0, 10);
+  LK.bacaXlsx = async function (buf) {
+    const z = await bacaZip(buf);
+    const nmSheet = Object.keys(z).filter((k) => k.includes('worksheets/')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))[0];
+    if (!nmSheet) throw new Error('Tidak ada lembar kerja di file ini');
+    const ss = [];
+    for (const m of (z['xl/sharedStrings.xml'] || '').matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g))
+      ss.push(unx([...m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join('')));
+    // gaya sel bertanggal
+    const st = z['xl/styles.xml'] || '', kustom = {};
+    for (const m of st.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)) kustom[m[1]] = unx(m[2]);
+    const adaTgl = (id) => (id >= 14 && id <= 22) || (id >= 45 && id <= 47) || (kustom[id] && /[dmy]/i.test(kustom[id].replace(/"[^"]*"|\[[^\]]*\]|\\./g, '')) && !/[#0]/.test(kustom[id].replace(/"[^"]*"/g, '')));
+    const xfs = (st.match(/<cellXfs\b[\s\S]*?<\/cellXfs>/) || [''])[0];
+    const gayaTgl = [...xfs.matchAll(/<xf\b[^>]*?numFmtId="(\d+)"/g)].map((m) => adaTgl(+m[1]));
+    const rows = [];
+    for (const rm of z[nmSheet].matchAll(/<row\b[^>]*?(?:\sr="(\d+)")?[^>]*>([\s\S]*?)<\/row>/g)) {
+      const r = [];
+      for (const cm of rm[2].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const at = cm[1], ref = (at.match(/\sr="([A-Z]+\d+)"/) || [])[1]; if (!ref || cm[2] === undefined) continue;
+        const t = (at.match(/\st="(\w+)"/) || [])[1], s = (at.match(/\ss="(\d+)"/) || [])[1];
+        const val = (cm[2].match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+        let x = '';
+        if (t === 's') x = ss[+val] ?? '';
+        else if (t === 'inlineStr') x = unx([...cm[2].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((q) => q[1]).join(''));
+        else if (t === 'str') x = unx(val || '');
+        else if (t === 'b') x = val === '1' ? 'TRUE' : 'FALSE';
+        else if (val !== undefined && val !== '') x = gayaTgl[+s] && Number.isFinite(+val) ? tgl(+val) : String(Number(val));
+        r[kol(ref)] = x;
+      }
+      for (let i = 0; i < r.length; i++) if (r[i] === undefined) r[i] = '';
+      rows.push(r);
+    }
+    return rows.filter((r) => r.some((c) => String(c).trim()));
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

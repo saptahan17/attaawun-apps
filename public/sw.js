@@ -1,8 +1,8 @@
 // Service worker: simpan file aplikasi agar bisa dibuka offline di HP.
 // Naikkan CACHE setiap kali file aplikasi diubah.
-const CACHE = 'attaawun-v11';
+const CACHE = 'attaawun-v12';
 const FILES = [
-  './', './index.html', './css/style.css', './css/tema.css', './fonts/plus-jakarta-sans-latin-wght-normal.woff2', './fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2', './js/pdf.js', './js/xlsx.js', './js/app.js', './js/akun.js', './js/yatim.js', './css/yatim.css',
+  './', './index.html', './css/style.css', './css/tema.css', './fonts/plus-jakarta-sans-latin-wght-normal.woff2', './fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2', './js/pdf.js', './js/xlsx.js', './js/app.js', './js/akun.js', './js/yatim.js', './js/laporan-io.js', './css/yatim.css',
   './data/kategori.json', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/logo-96.png'

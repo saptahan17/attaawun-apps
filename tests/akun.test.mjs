@@ -103,7 +103,7 @@ function device(app, store = {}) {
   };
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
   vm.createContext(ctx);
-  for (const f of ['js/pdf.js', 'js/xlsx.js', 'js/app.js', 'js/yatim.js', 'js/akun.js']) vm.runInContext(fs.readFileSync(new URL(f, pub), 'utf8'), ctx, { filename: f });
+  for (const f of ['js/pdf.js', 'js/xlsx.js', 'js/app.js', 'js/yatim.js', 'js/laporan-io.js', 'js/akun.js']) vm.runInContext(fs.readFileSync(new URL(f, pub), 'utf8'), ctx, { filename: f });
   vm.runInContext('toast = (m) => toasts.push(m);', ctx);
   return ctx;
 }

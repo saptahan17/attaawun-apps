@@ -137,3 +137,7 @@ body.ro [data-yadd],body.ro #btnYImport,body.ro [data-yedit],body.ro [data-ydel]
   .hero{padding:14px}.hero .big{margin:2px 0 10px}
   .bottom button{height:54px}
 }
+
+/* Laporan: ekspor & impor */
+#cardLapIO .btn-row{margin-top:10px}
+#cardLapIO select{grid-column:1/-1;padding:11px 12px;border:1px solid var(--bd,#d9e4e4);border-radius:12px;background:var(--card,#fff);color:inherit;font:inherit}

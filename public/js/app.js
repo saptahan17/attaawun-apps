@@ -758,13 +758,7 @@ $('restore').addEventListener('change', async (e) => {
     }
   } catch (err) { toast('File backup tidak valid'); }
 });
-$('btnCSV').addEventListener('click', () => {
-  const q = (s) => '"' + String(s).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"';
-  const rows = ofMonth(bulan).sort((x, y) => x.tanggal.localeCompare(y.tanggal))
-    .map((t) => [t.tanggal, t.jenis === 'in' ? 'Pemasukan' : 'Pengeluaran', q(kat(t.kategori).nama), q((rinc(t.kategori, t.rincian) || {}).nama || ''), t.jumlah, q(t.catatan || '')].join(','));
-  if (!rows.length) return toast('Tidak ada transaksi di bulan ini');
-  unduh(`attaawun-${bulan}.csv`, ['Tanggal,Jenis,Pos,Rincian,Jumlah,Catatan', ...rows].join('\n'), 'text/csv');
-});
+// Ekspor CSV/Excel dan impor transaksi: js/laporan-io.js
 
 /* ---------- PWA: bisa di-install & offline ---------- */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
