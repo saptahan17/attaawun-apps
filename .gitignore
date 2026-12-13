@@ -2,3 +2,4 @@ node_modules/
 .netlify/
 .wrangler/
 .dev.vars
+.vercel
